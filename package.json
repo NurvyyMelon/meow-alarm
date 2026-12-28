@@ -1,0 +1,22 @@
+{
+  "name": "meow-alarm",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "MeowAlarm — Aplikasi Alarm Custom Pixel Kucing untuk Android APK",
+  "scripts": {
+    "generate:assets": "node scripts/generate-assets.mjs",
+    "generate:sounds": "node scripts/generate-alarm-sounds.mjs",
+    "prepare:www": "node scripts/prepare-www.mjs",
+    "configure:android": "node scripts/configure-android.mjs",
+    "serve": "node serve.mjs",
+    "test": "node tests/alarm-logic.test.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/core": "^7.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0"
+  }
+}

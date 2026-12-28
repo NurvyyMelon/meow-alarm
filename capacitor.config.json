@@ -1,0 +1,9 @@
+{
+  "appId": "com.nurvyymelon.meowalarm",
+  "appName": "MeowAlarm",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#fdf6ea",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}

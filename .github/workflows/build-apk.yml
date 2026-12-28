@@ -1,0 +1,88 @@
+name: Build MeowAlarm Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Capacitor dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate 6 pixel-cat WAV alarm sounds & PNG icons
+        run: |
+          npm run generate:sounds
+          npm run generate:assets
+
+      - name: Run alarm logic tests
+        run: npm test
+
+      - name: Prepare standalone web bundle into www/
+        run: npm run prepare:www
+
+      - name: Add Capacitor Android project
+        run: npx cap add android
+
+      - name: Configure native Android alarm engine, 6 sounds, icons & manifest
+        run: npm run configure:android
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Build MeowAlarm APK (Signed Release if keystore secrets exist, else Debug APK)
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            echo "$ANDROID_KEYSTORE_B64" | base64 --decode > "$GITHUB_WORKSPACE/android/app/meowalarm-release.p12"
+            export ANDROID_KEYSTORE_PATH="$GITHUB_WORKSPACE/android/app/meowalarm-release.p12"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../MeowAlarm.apk
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../MeowAlarm.apk
+          fi
+
+      - name: Upload MeowAlarm.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeowAlarm-Android-APK-v1.0.0
+          path: MeowAlarm.apk
+
+      - name: Publish MeowAlarm.apk to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" MeowAlarm.apk --clobber
+          else
+            gh release create "$TAG" MeowAlarm.apk \
+              --title "MeowAlarm v1.0.0 — Alarm Custom Pixel Kucing (6 Suara + Audio Custom HP)" \
+              --notes "Rilis perdana MeowAlarm v1.0.0! Fitur: 7 Ras Kucing Pixel + 18 Aksesoris Pixel + 4 Tema HP, Semua 6 Suara Alarm Pixel-Kucing (Chiptune Sunrise, Kotak Musik Mochi, Pixel Arcade, Bos Kucing Galak, Pagi Kyoto, Midnight Lo-Fi), Pilih File MP3/WAV Custom dari HP, 4 Misi Matikan Alarm (Normal, Elus 5x, Tangkap 5 Ikan, Hitung Cepat), Mode Nightstand, serta Engine Native Android AlarmManager + Full-Screen Lock Screen!"
+          fi

@@ -1,0 +1,8 @@
+node_modules/
+android/
+www/
+*.apk
+*.aab
+*.p12
+*.jks
+sound-showcase.html
