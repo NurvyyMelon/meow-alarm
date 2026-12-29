@@ -177,6 +177,11 @@ async function patchAndroidManifest() {
     xml = xml.replace('    </application>', components);
   }
 
+  if (!xml.includes('com.nurvyymelon.meowminum')) {
+    const queriesBlock = `    <queries>\n        <package android:name="com.nurvyymelon.meowminum" />\n    </queries>\n</manifest>`;
+    xml = xml.replace('</manifest>', queriesBlock);
+  }
+
   await fs.writeFile(manifestPath, xml, 'utf8');
   console.log('Patched AndroidManifest.xml with Alarm + Sleep services, receivers & Home Widget.');
 }
@@ -216,8 +221,8 @@ async function patchBuildGradle() {
   const gradlePath = path.join(rootDir, 'android', 'app', 'build.gradle');
   if (!(await exists(gradlePath))) return;
   let gradle = await fs.readFile(gradlePath, 'utf8');
-  gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 21');
-  gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "2.1.0"');
+  gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 22');
+  gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "2.2.0"');
 
   // Keep Stereo HD WAV files uncompressed in APK for zero-latency MediaPlayer streaming (AGP 8.7+)
   if (!gradle.includes('androidResources')) {
@@ -247,7 +252,7 @@ async function patchBuildGradle() {
   }
 
   await fs.writeFile(gradlePath, gradle, 'utf8');
-  console.log('Updated android/app/build.gradle (v2.0.0, code 20, noCompress wav).');
+  console.log('Updated android/app/build.gradle (v2.2.0, code 22, noCompress wav).');
 }
 
 async function main() {

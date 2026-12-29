@@ -200,6 +200,52 @@ export async function openNativeFullScreenSettings() {
   try { await plugin.openFullScreenSettings(); return true; } catch { return false; }
 }
 
+export const MEOWMINUM_PACKAGE = 'com.nurvyymelon.meowminum';
+export const MEOWMINUM_APK_URL = 'https://github.com/NurvyyMelon/meow-minum/releases/latest/download/MeowMinum.apk';
+export const MEOWMINUM_WEB_URL = 'https://nurvyymelon.github.io/meow-minum/';
+
+export async function getNativeMeowMinumStatus() {
+  const plugin = getPlugin();
+  if (!plugin || typeof plugin.getMeowMinumStatus !== 'function') {
+    return { native: false, installed: false, versionName: '' };
+  }
+  try {
+    const res = await plugin.getMeowMinumStatus();
+    return { native: true, installed: !!res?.installed, versionName: res?.versionName || '' };
+  } catch {
+    return { native: true, installed: false, versionName: '' };
+  }
+}
+
+export async function openMeowMinumBridge({
+  catName = 'Mochi', coat = 'ginger', drinkMl = 250, preferWeb = false,
+} = {}) {
+  const plugin = getPlugin();
+  const fallbackUrl = preferWeb ? MEOWMINUM_WEB_URL : MEOWMINUM_APK_URL;
+  if (plugin && typeof plugin.openMeowMinum === 'function') {
+    try {
+      return await plugin.openMeowMinum({ catName, coat, drinkMl, fallbackUrl });
+    } catch {
+      // fall through
+    }
+  }
+  if (typeof window !== 'undefined') {
+    window.open(MEOWMINUM_WEB_URL, '_blank', 'noopener');
+  }
+  return { opened: true, mode: 'web' };
+}
+
+export async function openExternalUrl(url) {
+  const plugin = getPlugin();
+  if (plugin && typeof plugin.openExternalUrl === 'function') {
+    try { await plugin.openExternalUrl({ url }); return true; } catch {}
+  }
+  if (typeof window !== 'undefined') {
+    window.open(url, '_blank', 'noopener');
+  }
+  return true;
+}
+
 export async function openNativeBatterySettings() {
   const plugin = getPlugin();
   if (!plugin) return false;

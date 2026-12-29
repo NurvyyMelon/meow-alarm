@@ -465,5 +465,58 @@ canvas, img.pixel-img { image-rendering: pixelated; image-rendering: crisp-edges
 .nightstand-date { position: relative; z-index: 2; font-size: 15px; color: #cbd5e1; font-weight: 700; }
 .nightstand-next { position: relative; z-index: 2; font-size: 13px; padding: 6px 14px; border-radius: 999px; background: rgba(21,26,54,0.85); border: 1px solid #2b3360; color: #c4b5fd; font-weight: 700; }
 
+/* MeowVerse <-> MeowMinum Bridge Styles */
+.aqua-btn { border-color: #38bdf8; background: #e0f4fe; }
+[data-theme="midnight"] .aqua-btn, [data-theme="cyber"] .aqua-btn { background: rgba(14, 165, 233, 0.2); border-color: #0ea5e9; }
+
+.meowverse-card {
+  margin-top: 14px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.12) 0%, var(--surface) 68%);
+  border: 2px solid #38bdf8;
+  border-radius: 18px;
+  padding: 12px 13px;
+  box-shadow: var(--shadow);
+}
+.meowverse-panel { border-color: #38bdf8; }
+.mv-top { display: flex; align-items: flex-start; gap: 10px; }
+.mv-ico {
+  width: 38px; height: 38px; border-radius: 12px; background: #0ea5e9; color: #fff;
+  display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+  border: 2px solid #0284c7; box-shadow: 0 2px 0 #0284c7;
+}
+.mv-info { flex: 1; min-width: 0; }
+.mv-title { font-size: 13px; font-weight: 900; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mv-badge {
+  font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  background: rgba(14, 165, 233, 0.18); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.35);
+}
+[data-theme="midnight"] .mv-badge, [data-theme="cyber"] .mv-badge { color: #7dd3fc; }
+.mv-badge.linked { background: rgba(16, 185, 129, 0.2); color: #059669; border-color: rgba(16, 185, 129, 0.45); }
+[data-theme="midnight"] .mv-badge.linked, [data-theme="cyber"] .mv-badge.linked { color: #6ee7b7; }
+.mv-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.mv-actions { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+
+.btn-aqua {
+  appearance: none; flex: 1; border: 2px solid #0284c7; background: #0ea5e9; color: #fff;
+  border-radius: 12px; padding: 9px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 3px 0 #0284c7;
+}
+.btn-aqua:active { transform: translateY(2px); box-shadow: 0 1px 0 #0284c7; }
+
+.morning-sheet {
+  width: min(92vw, 390px);
+  margin: auto;
+  background: var(--surface);
+  border: 2.5px solid #38bdf8;
+  border-radius: 24px;
+  padding: 20px 18px 14px;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+}
+.morning-ico { font-size: 38px; line-height: 1.1; }
+.morning-title { margin: 8px 0 4px; font-size: 18px; font-weight: 900; }
+.morning-desc { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.morning-actions { display: flex; flex-direction: column; gap: 8px; }
+
 /* Toast */
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); background: #18181b; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 120; box-shadow: 0 8px 20px rgba(0,0,0,0.28); max-width: 90vw; text-align: center; }

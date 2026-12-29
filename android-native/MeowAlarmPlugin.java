@@ -7,6 +7,7 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
@@ -446,6 +447,81 @@ public class MeowAlarmPlugin extends Plugin {
             }
         } catch (Exception e) {
             openAppDetailsSettings();
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void getMeowMinumStatus(PluginCall call) {
+        JSObject ret = new JSObject();
+        String pkg = "com.nurvyymelon.meowminum";
+        try {
+            PackageInfo info = getContext().getPackageManager().getPackageInfo(pkg, 0);
+            ret.put("installed", true);
+            ret.put("packageName", pkg);
+            ret.put("versionName", info.versionName != null ? info.versionName : "installed");
+        } catch (Exception e) {
+            ret.put("installed", false);
+            ret.put("packageName", pkg);
+            ret.put("versionName", "");
+        }
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void openMeowMinum(PluginCall call) {
+        String pkg = "com.nurvyymelon.meowminum";
+        String catName = call.getString("catName", "Mochi");
+        String coat = call.getString("coat", "ginger");
+        int drinkMl = call.getInt("drinkMl", 250);
+        String fallbackUrl = call.getString(
+            "fallbackUrl",
+            "https://github.com/NurvyyMelon/meow-minum/releases/latest/download/MeowMinum.apk"
+        );
+
+        JSObject ret = new JSObject();
+        try {
+            Intent launch = getContext().getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launch != null) {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                launch.putExtra("meowverse_from", "meowalarm");
+                launch.putExtra("meowverse_cat_name", catName);
+                launch.putExtra("meowverse_coat", coat);
+                launch.putExtra("meowverse_morning_ml", drinkMl);
+                getContext().startActivity(launch);
+                ret.put("opened", true);
+                ret.put("mode", "app");
+                call.resolve(ret);
+                return;
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "MeowMinum direct launch fallback", e);
+        }
+
+        try {
+            Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse(fallbackUrl));
+            web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(web);
+            ret.put("opened", true);
+            ret.put("mode", "browser");
+        } catch (Exception e) {
+            ret.put("opened", false);
+            ret.put("mode", "error");
+        }
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void openExternalUrl(PluginCall call) {
+        String url = call.getString("url", "");
+        if (url != null && !url.isEmpty()) {
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(intent);
+            } catch (Exception e) {
+                Log.w(TAG, "Failed opening external URL", e);
+            }
         }
         call.resolve();
     }

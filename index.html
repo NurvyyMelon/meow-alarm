@@ -18,11 +18,12 @@
       <div class="brand">
         <span class="brand-badge">🐾</span>
         <div>
-          <h1 class="brand-title">MeowAlarm <span class="ver-pill">v2.1</span></h1>
+          <h1 class="brand-title">MeowAlarm <span class="ver-pill">v2.2</span></h1>
           <p class="brand-sub" id="brandSub">Mochi siap bangunin kamu</p>
         </div>
       </div>
       <div class="topbar-actions">
+        <button class="icon-btn aqua-btn" id="btnTopMeowMinum" type="button" title="Sambungkan ke MeowMinum" aria-label="Buka MeowMinum">💧</button>
         <button class="icon-btn" id="btnNightstand" type="button" title="Mode Jam Meja" aria-label="Mode Jam Meja">🌙</button>
         <button class="icon-btn" id="btnQuickTest" type="button" title="Tes Layar Alarm" aria-label="Tes Layar Alarm">🔔</button>
       </div>
@@ -66,6 +67,21 @@
           <div class="empty-emoji">😴</div>
           <div class="empty-title">Belum ada alarm</div>
           <div class="empty-sub">Ketuk <strong>+ Tambah</strong> untuk bikin alarm pixel kucing pertamamu!</div>
+        </div>
+
+        <!-- Optional MeowVerse Partner Banner (MeowAlarm <-> MeowMinum) -->
+        <div class="meowverse-card" id="homeMeowVerseCard">
+          <div class="mv-top">
+            <div class="mv-ico">💧</div>
+            <div class="mv-info">
+              <div class="mv-title">MeowVerse • Terhubung ke MeowMinum <span class="mv-badge" id="homeMvStatus">Opsional</span></div>
+              <div class="mv-sub" id="homeMvSub">Sehabis bangun tidur, langsung lanjut catat minum air pagi bareng kucing pixelmu!</div>
+            </div>
+          </div>
+          <div class="mv-actions">
+            <button class="btn-aqua" id="btnHomeOpenMeowMinum" type="button">💧 Buka MeowMinum</button>
+            <button class="btn-ghost-sm" id="btnHomeWebMeowMinum" type="button">🌐 Web</button>
+          </div>
         </div>
       </section>
 
@@ -247,6 +263,26 @@
           </div>
         </div>
 
+        <div class="card-block meowverse-panel" style="margin-top: 14px;">
+          <div class="field-row-between">
+            <h3 class="block-title">💧 Koneksi MeowVerse (MeowMinum)</h3>
+            <span class="mv-badge" id="apkMvStatus">Mengecek...</span>
+          </div>
+          <p class="block-sub" id="apkMvDesc">Hubungkan MeowAlarm dengan aplikasi pengingat minum <strong>MeowMinum</strong>. Kalau aktif, sehabis bangun & matikan alarm akan muncul ajakan minum 250 ml air pagi 1-tap!</p>
+          <div class="switch-row">
+            <span>💧 Ingatkan minum pagi di MeowMinum setelah bangun</span>
+            <label class="switch">
+              <input type="checkbox" id="toggleMorningDrinkLink" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="test-btn-row" style="margin-top: 10px;">
+            <button class="btn-aqua" id="btnApkOpenMeowMinum" type="button">💧 Buka MeowMinum</button>
+            <button class="btn-secondary" id="btnApkDownloadMeowMinum" type="button">⬇️ Download APK</button>
+          </div>
+          <button class="btn-ghost-sm" id="btnApkWebMeowMinum" type="button" style="width:100%; margin-top: 8px;">🌐 Buka MeowMinum Versi Web (nurvyymelon.github.io/meow-minum)</button>
+        </div>
+
         <div class="card-block" style="margin-top: 14px;">
           <h3 class="block-title">🧩 Widget Interaktif MEOW.OS (v2.1 BARU!)</h3>
           <p class="block-sub">Tahan Home Screen HP Android → <strong>Widget → MeowAlarm</strong>! Widget bergaya console retro pixel ini menampilkan <strong>kucing pixel ras pilihanmu</strong> yang otomatis ikut tema HP (5 tema), bisa <strong>Tap Kucing untuk Elus/Purr ♥</strong> langsung di Home Screen, plus tombol <strong>😴 Nap 20m</strong> 1-tap buat tidur siang cepat!</p>
@@ -410,6 +446,20 @@
     <div class="nightstand-date" id="nightstandDate">Senin, 29 Des</div>
     <canvas id="nightstandCatCanvas" width="160" height="160" style="position:relative;z-index:2;"></canvas>
     <div class="nightstand-next" id="nightstandNext">Alarm berikutnya: 06:00</div>
+  </div>
+
+  <!-- MORNING DRINK HANDOFF MODAL (MeowAlarm -> MeowMinum) -->
+  <div class="modal-backdrop hidden" id="morningDrinkModal">
+    <div class="morning-sheet" role="dialog" aria-modal="true">
+      <div class="morning-ico">☀️ ➔ 💧</div>
+      <h2 class="morning-title" id="morningTitle">Selamat Pagi Cuy!</h2>
+      <p class="morning-desc" id="morningDesc">Mantap udah bangun! Yuk minum segelas air pertama (+250 ml) bareng kucingmu di <strong>MeowMinum</strong> biar badan langsung segar!</p>
+      <div class="morning-actions">
+        <button class="btn-aqua" id="btnMorningGoMeowMinum" type="button">💧 Lanjut ke MeowMinum</button>
+        <button class="btn-secondary" id="btnMorningDismiss" type="button">Nanti Aja</button>
+      </div>
+      <button class="btn-text" id="btnMorningDisable" type="button" style="margin-top: 6px; font-size: 11.5px;">Matikan pengingat MeowMinum ini</button>
+    </div>
   </div>
 
   <div class="toast hidden" id="toast"></div>

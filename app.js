@@ -71,6 +71,11 @@ import {
   openNativeExactAlarmSettings,
   openNativeFullScreenSettings,
   openNativeBatterySettings,
+  MEOWMINUM_APK_URL,
+  MEOWMINUM_WEB_URL,
+  getNativeMeowMinumStatus,
+  openMeowMinumBridge,
+  openExternalUrl,
 } from './native-bridge.js';
 
 const STORAGE_KEY = 'meow_alarm_state_v2';
@@ -82,6 +87,7 @@ const DEFAULT_STATE = {
   catName: 'Mochi',
   equipped: { head: 'acc-nightcap', eyes: null, neck: null },
   defaultSoundId: 'alarm_01_sunrise_chip',
+  meowMinumLinkEnabled: true,
   customSounds: [],
   alarms: createDefaultAlarms(),
   stats: {
@@ -107,6 +113,7 @@ let ringingSnoozedThisRun = false;
 let lastWebFiredKey = '';
 let toastTimer = null;
 let nativePreviewPlayingId = null;
+let meowMinumInfo = { native: false, installed: false, versionName: '' };
 
 // Sleep ambient state
 let activeSleepId = null;
@@ -1088,6 +1095,77 @@ function dismissRingingAlarm(message) {
   heroStage.triggerTemporaryPose('purr', 2200);
   heroStage.spawnParticles('heart', 8);
   showToast(`${message || '☀️ Selamat pagi!'} (+${bonusXp} XP, +${bonusCoins} 🐟)`);
+
+  // Optional MeowVerse Morning Drink Handoff -> MeowMinum
+  if (state.meowMinumLinkEnabled) {
+    setTimeout(() => showMorningDrinkModal(), 650);
+  }
+}
+
+/* =========================================================================
+ * MEOWVERSE BRIDGE (MeowAlarm <-> MeowMinum)
+ * ========================================================================= */
+async function refreshMeowMinumStatus() {
+  meowMinumInfo = await getNativeMeowMinumStatus();
+  const linked = meowMinumInfo.installed;
+
+  const homeBadge = document.getElementById('homeMvStatus');
+  const apkBadge = document.getElementById('apkMvStatus');
+  const homeBtn = document.getElementById('btnHomeOpenMeowMinum');
+  const apkBtn = document.getElementById('btnApkOpenMeowMinum');
+  const morningBtn = document.getElementById('btnMorningGoMeowMinum');
+  const toggleEl = document.getElementById('toggleMorningDrinkLink');
+
+  if (toggleEl) toggleEl.checked = !!state.meowMinumLinkEnabled;
+
+  if (linked) {
+    const ver = meowMinumInfo.versionName ? `v${meowMinumInfo.versionName}` : 'Terpasang';
+    homeBadge.textContent = `✅ Terhubung (${ver})`;
+    homeBadge.classList.add('linked');
+    apkBadge.textContent = `✅ Terpasang (${ver})`;
+    apkBadge.classList.add('linked');
+    homeBtn.textContent = '💧 Buka MeowMinum';
+    apkBtn.textContent = '💧 Buka App MeowMinum';
+    morningBtn.textContent = '💧 Buka MeowMinum (+250 ml)';
+  } else if (meowMinumInfo.native) {
+    homeBadge.textContent = 'Belum Terpasang';
+    homeBadge.classList.remove('linked');
+    apkBadge.textContent = 'Belum Terpasang';
+    apkBadge.classList.remove('linked');
+    homeBtn.textContent = '⬇️ Download MeowMinum APK';
+    apkBtn.textContent = '⬇️ Install MeowMinum APK';
+    morningBtn.textContent = '⬇️ Download / Buka MeowMinum';
+  } else {
+    homeBadge.textContent = 'MeowVerse Web';
+    homeBadge.classList.remove('linked');
+    apkBadge.textContent = 'Mode Web';
+    apkBadge.classList.remove('linked');
+    homeBtn.textContent = '💧 Buka MeowMinum Web';
+    apkBtn.textContent = '💧 Buka MeowMinum Web';
+    morningBtn.textContent = '💧 Lanjut ke MeowMinum Web';
+  }
+}
+
+function showMorningDrinkModal() {
+  document.getElementById('morningTitle').textContent = `☀️ Selamat Pagi, ${state.catName} Senang!`;
+  document.getElementById('morningDesc').innerHTML = meowMinumInfo.installed
+    ? `Yuk langsung minum <strong>250 ml</strong> air pagi pertamamu di <strong>MeowMinum</strong> biar makin segar!`
+    : `Biar makin sehat setelah bangun, yuk catat minum air pagi <strong>250 ml</strong> di pasangan aplikasinya: <strong>MeowMinum</strong>!`;
+  document.getElementById('morningDrinkModal').classList.remove('hidden');
+}
+
+async function launchMeowMinum({ preferWeb = false } = {}) {
+  const res = await openMeowMinumBridge({
+    catName: state.catName,
+    coat: state.coat,
+    drinkMl: 250,
+    preferWeb,
+  });
+  if (res?.mode === 'app') {
+    showToast('💧 Membuka aplikasi MeowMinum...');
+  } else {
+    showToast(preferWeb ? '🌐 Membuka MeowMinum Web...' : '⬇️ Membuka halaman download MeowMinum APK...');
+  }
 }
 
 function setupMission(mode) {
@@ -1241,7 +1319,7 @@ function switchTab(tabId) {
   if (tabId === 'sounds') renderStudioSounds();
   if (tabId === 'sleep') renderSleepTab();
   if (tabId === 'cat') { renderCustomizeTab(); customStage.start(); } else { customStage.stop(); }
-  if (tabId === 'apk') renderApkTab();
+  if (tabId === 'apk') { renderApkTab(); refreshMeowMinumStatus(); }
 }
 
 document.querySelectorAll('.nav-item').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
@@ -1336,6 +1414,31 @@ document.getElementById('btnFeedCat').addEventListener('click', () => {
 });
 
 // Topbar & Editor buttons
+document.getElementById('btnTopMeowMinum').addEventListener('click', () => launchMeowMinum({ preferWeb: !meowMinumInfo.native }));
+document.getElementById('btnHomeOpenMeowMinum').addEventListener('click', () => launchMeowMinum({ preferWeb: !meowMinumInfo.native }));
+document.getElementById('btnHomeWebMeowMinum').addEventListener('click', () => openExternalUrl(MEOWMINUM_WEB_URL));
+document.getElementById('btnApkOpenMeowMinum').addEventListener('click', () => launchMeowMinum({ preferWeb: !meowMinumInfo.native }));
+document.getElementById('btnApkDownloadMeowMinum').addEventListener('click', () => openExternalUrl(MEOWMINUM_APK_URL));
+document.getElementById('btnApkWebMeowMinum').addEventListener('click', () => openExternalUrl(MEOWMINUM_WEB_URL));
+document.getElementById('toggleMorningDrinkLink').addEventListener('change', (e) => {
+  state.meowMinumLinkEnabled = e.target.checked;
+  saveState({ syncNative: false });
+  showToast(state.meowMinumLinkEnabled ? '💧 Pengingat minum pagi MeowMinum aktif!' : 'Pengingat MeowMinum dimatikan');
+});
+document.getElementById('btnMorningGoMeowMinum').addEventListener('click', () => {
+  document.getElementById('morningDrinkModal').classList.add('hidden');
+  launchMeowMinum({ preferWeb: !meowMinumInfo.native });
+});
+document.getElementById('btnMorningDismiss').addEventListener('click', () => {
+  document.getElementById('morningDrinkModal').classList.add('hidden');
+});
+document.getElementById('btnMorningDisable').addEventListener('click', () => {
+  state.meowMinumLinkEnabled = false;
+  saveState({ syncNative: false });
+  document.getElementById('morningDrinkModal').classList.add('hidden');
+  refreshMeowMinumStatus();
+  showToast('Pengingat MeowMinum dimatikan (bisa aktifkan lagi di tab APK)');
+});
 document.getElementById('btnAddAlarmTop').addEventListener('click', () => openAlarmEditor(null));
 document.getElementById('btnQuickTest').addEventListener('click', () => startRingingUI(state.alarms[0] || createDefaultAlarms()[0], { fromNative: false }));
 document.getElementById('btnNightstand').addEventListener('click', () => { document.getElementById('nightstandOverlay').classList.remove('hidden'); nightstandStage.start(); });
@@ -1434,6 +1537,7 @@ async function bootstrap() {
   renderAlarmList();
   renderQuickTimer();
   updateLiveClock();
+  refreshMeowMinumStatus();
   heroStage.start();
   setInterval(updateLiveClock, 1000);
 

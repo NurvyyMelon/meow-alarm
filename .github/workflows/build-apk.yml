@@ -49,7 +49,7 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Build MeowAlarm v2.1.0 APK
+      - name: Build MeowAlarm v2.2.0 APK
         working-directory: android
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -72,18 +72,18 @@ jobs:
       - name: Upload MeowAlarm.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MeowAlarm-v2.1.0-WIDGET-APK
+          name: MeowAlarm-v2.2.0-MEOWVERSE-APK
           path: MeowAlarm.apk
 
-      - name: Publish MeowAlarm.apk to GitHub Release v2.1.0
+      - name: Publish MeowAlarm.apk to GitHub Release v2.2.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v2.1.0"
+          TAG="v2.2.0"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" MeowAlarm.apk --clobber
           else
             gh release create "$TAG" MeowAlarm.apk \
-              --title "MeowAlarm v2.1.0 — Widget Interaktif MEOW.OS Pixel Cat (20.8 MB Stereo HD)" \
-              --notes "Update v2.1.0: Widget Home Screen Interaktif MEOW.OS! Menampilkan sprite kucing pixel 24x24 asli sesuai 10 ras pilihanmu (pose tidur Zzz/duduk/purr ♥), frame console retro pixel yang ikut 5 tema HP (Cream, Midnight, Sakura, Matcha, Cyberpunk Neon), tombol Tap Kucing untuk Elus langsung di Home Screen + ucapan lucu & counter ♥, dan tombol 1-Tap Quick Power Nap 20 menit langsung dari beranda! Tetap lengkap dengan 12 ringtone Stereo HD + 4 sleep soundscapes (~20.8 MB)."
+              --title "MeowAlarm v2.2.0 — Terhubung ke MeowMinum (MeowVerse Edition)" \
+              --notes "Update v2.2.0: Ekosistem MeowVerse (MeowAlarm <-> MeowMinum)! Otomatis mendeteksi jika MeowMinum sudah terpasang di HP (Android 11-16 package queries), tombol cepat 💧 Buka MeowMinum / Download APK / Web, serta fitur opsional Rutinitas Bangun Pagi -> Ajakan Minum 250ml di MeowMinum setelah mematikan alarm! Tetap lengkap dengan 12 ringtone Stereo HD, 4 sleep soundscapes, 6 HD pixel scenes, 10 kucing, 24 aksesoris, 6 misi & Widget Interaktif MEOW.OS (~20.8 MB)."
           fi
