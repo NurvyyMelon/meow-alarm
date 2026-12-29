@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-alarm-v2.0.0';
+const CACHE_NAME = 'meow-alarm-v2.1.0';
 const PRECACHE = [
   './',
   './index.html',

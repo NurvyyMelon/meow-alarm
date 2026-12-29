@@ -49,7 +49,7 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Build MeowAlarm v2.0.0 APK
+      - name: Build MeowAlarm v2.1.0 APK
         working-directory: android
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -72,18 +72,18 @@ jobs:
       - name: Upload MeowAlarm.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MeowAlarm-v2.0.0-MEGA-APK
+          name: MeowAlarm-v2.1.0-WIDGET-APK
           path: MeowAlarm.apk
 
-      - name: Publish MeowAlarm.apk to GitHub Release v2.0.0
+      - name: Publish MeowAlarm.apk to GitHub Release v2.1.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v2.0.0"
+          TAG="v2.1.0"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" MeowAlarm.apk --clobber
           else
             gh release create "$TAG" MeowAlarm.apk \
-              --title "MeowAlarm v2.0.0 — MEGA UPDATE (~20 MB Stereo HD Edition)" \
-              --notes "MEGA UPDATE v2.0.0 (~20 MB Stereo HD!): 12 Ringtone Alarm Pixel-Kucing Stereo 44.1kHz HD (+6 lagu baru: Dungeon Boss, Pantai Tropis, Kafe Jazz, Sakura Waltz, Hyper Cyber, Pasukan Kucing Subuh) + 4 Soundscape Pengantar Tidur Stereo HD (Hujan Jendela, Dengkuran ASMR, Malam Desa, Lullaby 8-Bit) dengan Sleep Timer background native, 6 Latar Kamar Pixel Art HD (540x960), 10 Ras Kucing Pixel + 24 Aksesoris + 5 Tema HP (Cyberpunk Neon), 6 Misi Matikan Alarm (+Memory Match & Kocok HP 15x), Kalkulator Siklus Tidur 90 Menit, Timer Kilat, Stopwatch, Gamifikasi Streak/Level/Koin Ikan/8 Lencana, & Widget Home Screen Android Native!"
+              --title "MeowAlarm v2.1.0 — Widget Interaktif MEOW.OS Pixel Cat (20.8 MB Stereo HD)" \
+              --notes "Update v2.1.0: Widget Home Screen Interaktif MEOW.OS! Menampilkan sprite kucing pixel 24x24 asli sesuai 10 ras pilihanmu (pose tidur Zzz/duduk/purr ♥), frame console retro pixel yang ikut 5 tema HP (Cream, Midnight, Sakura, Matcha, Cyberpunk Neon), tombol Tap Kucing untuk Elus langsung di Home Screen + ucapan lucu & counter ♥, dan tombol 1-Tap Quick Power Nap 20 menit langsung dari beranda! Tetap lengkap dengan 12 ringtone Stereo HD + 4 sleep soundscapes (~20.8 MB)."
           fi

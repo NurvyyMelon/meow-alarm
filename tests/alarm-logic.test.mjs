@@ -111,9 +111,11 @@ async function runTests() {
     'android-native/AlarmRingingService.java',
     'android-native/SleepAmbientService.java',
     'android-native/MeowAlarmWidgetProvider.java',
+    'android-native/PixelCatWidgetRenderer.java',
     'android-native/res/meow_alarm_widget.xml',
     'android-native/res/meow_alarm_widget_info.xml',
     'android-native/res/widget_alarm_bg.xml',
+    'android-native/res/widget_btn_pill.xml',
     '.github/workflows/build-apk.yml',
   ]) {
     await access(path.join(ROOT, rel));

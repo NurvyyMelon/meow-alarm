@@ -153,20 +153,30 @@ function loadState() {
   }
 }
 
-function saveState({ syncNative = true } = {}) {
+function getWidgetPayload() {
+  const soonest = getSoonestAlarm(state.alarms, new Date());
+  const lvl = getLevelInfo(state.stats.xp);
+  return {
+    catName: state.catName,
+    coat: state.coat,
+    theme: state.theme,
+    defaultSoundId: state.defaultSoundId || 'alarm_01_sunrise_chip',
+    streak: state.stats.streak || 0,
+    level: lvl.level,
+    nextTime: soonest ? formatTime(soonest.alarm.hour, soonest.alarm.minute) : '--:--',
+    nextLabel: soonest ? (soonest.alarm.label || 'Alarm Kucing') : 'Tap untuk atur alarm',
+    nextTriggerMs: soonest ? soonest.nextAt.getTime() : 0,
+  };
+}
+
+function saveState({ syncNative = true, syncWidgetOnly = false } = {}) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-  if (syncNative && isNativeAndroid()) {
-    const soonest = getSoonestAlarm(state.alarms, new Date());
-    const nextTime = soonest ? formatTime(soonest.alarm.hour, soonest.alarm.minute) : '--:--';
-    const nextLabel = soonest ? (soonest.alarm.label || 'Alarm Kucing') : 'Tidak ada alarm';
-    syncNativeAlarms(state.alarms, {
-      catName: state.catName,
-      coat: state.coat,
-      streak: state.stats.streak,
-      nextTime,
-      nextLabel,
-    });
-    syncNativeWidget({ nextTime, nextLabel, streak: state.stats.streak, catName: state.catName });
+  if (!isNativeAndroid()) return;
+  const wp = getWidgetPayload();
+  if (syncNative) {
+    syncNativeAlarms(state.alarms, wp);
+  } else if (syncWidgetOnly) {
+    syncNativeWidget(wp);
   }
 }
 
@@ -480,7 +490,7 @@ function renderStudioSounds() {
   presetEl.querySelectorAll('[data-default-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.defaultSoundId = btn.dataset.defaultPreset;
-      saveState({ syncNative: false });
+      saveState({ syncNative: false, syncWidgetOnly: true });
       renderStudioSounds();
       showToast(`★ ${PRESET_SOUNDS_BY_ID[state.defaultSoundId]?.name} jadi default!`);
     });
@@ -744,7 +754,7 @@ function renderCustomizeTab() {
     btn.addEventListener('click', () => {
       state.theme = t.id;
       applyThemeSceneAndCat();
-      saveState({ syncNative: false });
+      saveState({ syncNative: false, syncWidgetOnly: true });
       renderCustomizeTab();
     });
     themeGrid.appendChild(btn);

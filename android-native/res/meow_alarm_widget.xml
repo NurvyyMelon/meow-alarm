@@ -1,49 +1,177 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_alarm_bg"
-    android:orientation="vertical"
-    android:padding="12dp">
+    android:layout_height="match_parent">
 
-    <TextView
-        android:id="@+id/widget_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="🐾 MeowAlarm • Mochi"
-        android:textColor="#C0621F"
-        android:textSize="11sp"
-        android:textStyle="bold" />
+    <!-- Procedurally rendered Retro Pixel-OS / Tamagotchi frame matching app theme -->
+    <ImageView
+        android:id="@+id/widget_bg_art"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Pixel Cat Widget Frame"
+        android:scaleType="fitXY" />
 
-    <TextView
-        android:id="@+id/widget_time"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:fontFamily="monospace"
-        android:text="06:00"
-        android:textColor="#2E1D13"
-        android:textSize="28sp"
-        android:textStyle="bold" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="10dp"
+        android:paddingTop="5dp"
+        android:paddingRight="10dp"
+        android:paddingBottom="8dp">
 
-    <TextView
-        android:id="@+id/widget_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="Bangun Pagi"
-        android:textColor="#7C604C"
-        android:textSize="12sp" />
+        <!-- Retro OS Header Bar -->
+        <TextView
+            android:id="@+id/widget_header_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:paddingRight="40dp"
+            android:text="🐾 MEOW.OS • MOCHI Lv.1"
+            android:textColor="#2E1D13"
+            android:textSize="10sp"
+            android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/widget_streak"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="🔥 Streak 0 hari"
-        android:textColor="#E88B42"
-        android:textSize="11sp"
-        android:textStyle="bold" />
-</LinearLayout>
+        <!-- Main Body: Left Pixel Cat Sanctuary + Right Alarm Clock & Interactive Controls -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Left: Interactive Pixel Cat Stage (Tap to Pet!) -->
+            <LinearLayout
+                android:id="@+id/widget_cat_zone"
+                android:layout_width="96dp"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="2dp">
+
+                <ImageView
+                    android:id="@+id/widget_cat_img"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:contentDescription="Pixel Cat"
+                    android:scaleType="fitCenter" />
+
+                <TextView
+                    android:id="@+id/widget_stats"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:maxLines="1"
+                    android:text="🔥 0h • ♥ 0"
+                    android:textColor="#7C604C"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Right: Alarm Info + Speech Bubble + Interactive Action Buttons -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="10dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/widget_main_zone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/widget_time"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="06:00"
+                            android:textColor="#C0621F"
+                            android:textSize="28sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/widget_countdown"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="8dp"
+                            android:fontFamily="monospace"
+                            android:maxLines="1"
+                            android:text="⏳ 7j 30m"
+                            android:textColor="#E88B42"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/widget_label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Bangun Pagi"
+                        android:textColor="#2E1D13"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/widget_cat_speech"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Tap kucingku untuk elus!"
+                        android:textColor="#7C604C"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+
+                <!-- Interactive Quick Actions Bar -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/widget_btn_pet"
+                        android:layout_width="0dp"
+                        android:layout_height="26dp"
+                        android:layout_marginRight="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/widget_btn_pill"
+                        android:gravity="center"
+                        android:text="🐾 Elus"
+                        android:textColor="#2E1D13"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/widget_btn_nap"
+                        android:layout_width="0dp"
+                        android:layout_height="26dp"
+                        android:layout_weight="1.2"
+                        android:background="@drawable/widget_btn_pill"
+                        android:gravity="center"
+                        android:text="😴 Nap 20m"
+                        android:textColor="#E88B42"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

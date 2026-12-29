@@ -29,7 +29,10 @@ export async function initNativeBridge({ onAlarmRinging, onAlarmStopped, onSleep
   return true;
 }
 
-export async function syncNativeAlarms(alarms, { catName = 'Mochi', coat = 'ginger', streak = 0, nextTime = '', nextLabel = '' } = {}) {
+export async function syncNativeAlarms(alarms, {
+  catName = 'Mochi', coat = 'ginger', theme = 'cream', defaultSoundId = 'alarm_01_sunrise_chip',
+  streak = 0, level = 1, nextTime = '--:--', nextLabel = '', nextTriggerMs = 0,
+} = {}) {
   const plugin = getPlugin();
   if (!plugin) return { ok: false, scheduledCount: 0 };
   try {
@@ -37,20 +40,37 @@ export async function syncNativeAlarms(alarms, { catName = 'Mochi', coat = 'ging
       alarmsJson: JSON.stringify(alarms || []),
       catName,
       coat,
+      theme,
+      defaultSoundId,
       streak: Number(streak) || 0,
+      level: Number(level) || 1,
       nextTime,
       nextLabel,
+      nextTriggerMs: Number(nextTriggerMs) || 0,
     });
   } catch {
     return { ok: false, scheduledCount: 0 };
   }
 }
 
-export async function syncNativeWidget({ nextTime = '--:--', nextLabel = 'Tidak ada alarm', streak = 0, catName = 'Mochi' } = {}) {
+export async function syncNativeWidget({
+  nextTime = '--:--', nextLabel = 'Tidak ada alarm', nextTriggerMs = 0,
+  streak = 0, level = 1, catName = 'Mochi', coat = 'ginger', theme = 'cream', defaultSoundId = 'alarm_01_sunrise_chip',
+} = {}) {
   const plugin = getPlugin();
   if (!plugin || typeof plugin.syncWidget !== 'function') return false;
   try {
-    await plugin.syncWidget({ nextTime, nextLabel, streak: Number(streak) || 0, catName });
+    await plugin.syncWidget({
+      nextTime,
+      nextLabel,
+      nextTriggerMs: Number(nextTriggerMs) || 0,
+      streak: Number(streak) || 0,
+      level: Number(level) || 1,
+      catName,
+      coat,
+      theme,
+      defaultSoundId,
+    });
     return true;
   } catch {
     return false;

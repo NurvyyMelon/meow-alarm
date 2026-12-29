@@ -35,6 +35,7 @@ public final class AlarmScheduler {
 
     public static final int TEST_REQUEST_CODE = 99001;
     public static final int SNOOZE_REQUEST_CODE = 99002;
+    public static final int NAP_REQUEST_CODE = 99003;
 
     private AlarmScheduler() {}
 
@@ -138,6 +139,19 @@ public final class AlarmScheduler {
             }
         } catch (Exception e) {
             Log.e(TAG, "Failed handling fired alarm", e);
+        }
+    }
+
+    public static boolean cancelOneShot(Context context, int requestCode) {
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return false;
+        try {
+            PendingIntent pi = buildFirePendingIntent(context, requestCode, null, null, null, false, false);
+            am.cancel(pi);
+            pi.cancel();
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 

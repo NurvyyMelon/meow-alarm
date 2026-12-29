@@ -42,6 +42,7 @@ const JAVA_FILES = [
   'AlarmRingingService.java',
   'SleepAmbientService.java',
   'MeowAlarmWidgetProvider.java',
+  'PixelCatWidgetRenderer.java',
 ];
 
 async function exists(p) {
@@ -68,6 +69,7 @@ async function copyResources() {
   await fs.copyFile(path.join(widgetResSrc, 'meow_alarm_widget.xml'), path.join(layoutDir, 'meow_alarm_widget.xml'));
   await fs.copyFile(path.join(widgetResSrc, 'meow_alarm_widget_info.xml'), path.join(xmlDir, 'meow_alarm_widget_info.xml'));
   await fs.copyFile(path.join(widgetResSrc, 'widget_alarm_bg.xml'), path.join(drawableDir, 'widget_alarm_bg.xml'));
+  await fs.copyFile(path.join(widgetResSrc, 'widget_btn_pill.xml'), path.join(drawableDir, 'widget_btn_pill.xml'));
 
   console.log(`Copied ${SOUND_FILES.length} stereo HD WAVs, status icon & Home Screen Widget XMLs.`);
 }
@@ -161,9 +163,11 @@ async function patchAndroidManifest() {
         <receiver
             android:name=".MeowAlarmWidgetProvider"
             android:exported="true"
-            android:label="MeowAlarm">
+            android:label="MeowAlarm MEOW.OS">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.nurvyymelon.meowalarm.WIDGET_PET_CAT" />
+                <action android:name="com.nurvyymelon.meowalarm.WIDGET_TOGGLE_NAP" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -212,8 +216,8 @@ async function patchBuildGradle() {
   const gradlePath = path.join(rootDir, 'android', 'app', 'build.gradle');
   if (!(await exists(gradlePath))) return;
   let gradle = await fs.readFile(gradlePath, 'utf8');
-  gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 20');
-  gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "2.0.0"');
+  gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 21');
+  gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "2.1.0"');
 
   // Keep Stereo HD WAV files uncompressed in APK for zero-latency MediaPlayer streaming (AGP 8.7+)
   if (!gradle.includes('androidResources')) {

@@ -88,12 +88,17 @@ public class MeowAlarmPlugin extends Plugin {
     public void syncAlarms(PluginCall call) {
         String alarmsJson = call.getString("alarmsJson", "[]");
         String catName = call.getString("catName", "Mochi");
+        String coat = call.getString("coat", "ginger");
+        String theme = call.getString("theme", "cream");
+        String defaultSoundId = call.getString("defaultSoundId", "alarm_01_sunrise_chip");
         int streak = call.getInt("streak", 0);
+        int level = call.getInt("level", 1);
         String nextTime = call.getString("nextTime", "--:--");
         String nextLabel = call.getString("nextLabel", "Tap untuk atur alarm");
+        long nextTriggerMs = call.getLong("nextTriggerMs", 0L);
 
         int count = AlarmScheduler.syncAndScheduleAll(getContext(), alarmsJson, catName);
-        updateWidgetPrefs(nextTime, nextLabel, streak, catName);
+        updateWidgetPrefs(nextTime, nextLabel, nextTriggerMs, streak, level, catName, coat, theme, defaultSoundId);
 
         JSObject ret = new JSObject();
         ret.put("ok", true);
@@ -105,13 +110,21 @@ public class MeowAlarmPlugin extends Plugin {
     public void syncWidget(PluginCall call) {
         String nextTime = call.getString("nextTime", "--:--");
         String nextLabel = call.getString("nextLabel", "Tidak ada alarm");
+        long nextTriggerMs = call.getLong("nextTriggerMs", 0L);
         int streak = call.getInt("streak", 0);
+        int level = call.getInt("level", 1);
         String catName = call.getString("catName", "Mochi");
-        updateWidgetPrefs(nextTime, nextLabel, streak, catName);
+        String coat = call.getString("coat", "ginger");
+        String theme = call.getString("theme", "cream");
+        String defaultSoundId = call.getString("defaultSoundId", "alarm_01_sunrise_chip");
+        updateWidgetPrefs(nextTime, nextLabel, nextTriggerMs, streak, level, catName, coat, theme, defaultSoundId);
         call.resolve();
     }
 
-    private void updateWidgetPrefs(String nextTime, String nextLabel, int streak, String catName) {
+    private void updateWidgetPrefs(
+        String nextTime, String nextLabel, long nextTriggerMs, int streak, int level,
+        String catName, String coat, String theme, String defaultSoundId
+    ) {
         try {
             SharedPreferences prefs = getContext().getSharedPreferences(
                 MeowAlarmWidgetProvider.WIDGET_PREFS, Context.MODE_PRIVATE
@@ -119,8 +132,13 @@ public class MeowAlarmPlugin extends Plugin {
             prefs.edit()
                 .putString("nextTime", nextTime)
                 .putString("nextLabel", nextLabel)
+                .putLong("nextTriggerMs", nextTriggerMs)
                 .putInt("streak", streak)
+                .putInt("level", level)
                 .putString("catName", catName)
+                .putString("coat", coat)
+                .putString("theme", theme)
+                .putString("defaultSoundId", defaultSoundId)
                 .apply();
             MeowAlarmWidgetProvider.updateAllWidgets(getContext());
         } catch (Exception ignored) {}
