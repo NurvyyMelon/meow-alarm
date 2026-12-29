@@ -6,6 +6,7 @@ import android.app.AlarmManager;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
@@ -77,15 +78,82 @@ public class MeowAlarmPlugin extends Plugin {
         plugin.notifyListeners("alarmStopped", new JSObject(), true);
     }
 
+    public static void emitSleepStopped() {
+        MeowAlarmPlugin plugin = activeInstance.get();
+        if (plugin == null) return;
+        plugin.notifyListeners("sleepStopped", new JSObject(), true);
+    }
+
     @PluginMethod
     public void syncAlarms(PluginCall call) {
         String alarmsJson = call.getString("alarmsJson", "[]");
         String catName = call.getString("catName", "Mochi");
+        int streak = call.getInt("streak", 0);
+        String nextTime = call.getString("nextTime", "--:--");
+        String nextLabel = call.getString("nextLabel", "Tap untuk atur alarm");
+
         int count = AlarmScheduler.syncAndScheduleAll(getContext(), alarmsJson, catName);
+        updateWidgetPrefs(nextTime, nextLabel, streak, catName);
+
         JSObject ret = new JSObject();
         ret.put("ok", true);
         ret.put("scheduledCount", count);
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void syncWidget(PluginCall call) {
+        String nextTime = call.getString("nextTime", "--:--");
+        String nextLabel = call.getString("nextLabel", "Tidak ada alarm");
+        int streak = call.getInt("streak", 0);
+        String catName = call.getString("catName", "Mochi");
+        updateWidgetPrefs(nextTime, nextLabel, streak, catName);
+        call.resolve();
+    }
+
+    private void updateWidgetPrefs(String nextTime, String nextLabel, int streak, String catName) {
+        try {
+            SharedPreferences prefs = getContext().getSharedPreferences(
+                MeowAlarmWidgetProvider.WIDGET_PREFS, Context.MODE_PRIVATE
+            );
+            prefs.edit()
+                .putString("nextTime", nextTime)
+                .putString("nextLabel", nextLabel)
+                .putInt("streak", streak)
+                .putString("catName", catName)
+                .apply();
+            MeowAlarmWidgetProvider.updateAllWidgets(getContext());
+        } catch (Exception ignored) {}
+    }
+
+    @PluginMethod
+    public void startSleepAmbient(PluginCall call) {
+        String soundId = call.getString("soundId", "sleep_01_rain_window");
+        int volume = call.getInt("volume", 65);
+        int timerMinutes = call.getInt("timerMinutes", 30);
+        Intent svc = new Intent(getContext(), SleepAmbientService.class);
+        svc.setAction(SleepAmbientService.ACTION_START);
+        svc.putExtra(SleepAmbientService.EXTRA_SOUND_ID, soundId);
+        svc.putExtra(SleepAmbientService.EXTRA_VOLUME, volume);
+        svc.putExtra(SleepAmbientService.EXTRA_TIMER_MINS, timerMinutes);
+        ContextCompat.startForegroundService(getContext(), svc);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setSleepVolume(PluginCall call) {
+        int volume = call.getInt("volume", 65);
+        Intent svc = new Intent(getContext(), SleepAmbientService.class);
+        svc.setAction(SleepAmbientService.ACTION_SET_VOLUME);
+        svc.putExtra(SleepAmbientService.EXTRA_VOLUME, volume);
+        try { getContext().startService(svc); } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void stopSleepAmbient(PluginCall call) {
+        getContext().stopService(new Intent(getContext(), SleepAmbientService.class));
+        call.resolve();
     }
 
     @PluginMethod

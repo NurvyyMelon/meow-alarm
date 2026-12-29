@@ -1,10 +1,10 @@
 /**
- * Configures the generated Capacitor Android project for MeowAlarm APK:
- *  - Bundles ALL 6 pixel-cat WAV alarm sounds into res/raw/
- *  - Copies monochrome pixel-cat status bar icon & launcher mipmap icons
- *  - Installs native Java AlarmManager + Foreground MediaPlayer Service + LockScreen plugin
- *  - Patches AndroidManifest.xml with exact-alarm, full-screen-intent, boot & foreground permissions
- *  - Patches values/styles.xml & build.gradle (optional permanent release signingConfig)
+ * Configures the generated Capacitor Android project for MeowAlarm v2.0.0 MEGA APK:
+ *  - Bundles ALL 16 True-Stereo HD WAV files (12 alarms + 4 sleep soundscapes) into res/raw/
+ *  - Installs 7 native Java classes (AlarmManager, RingingService, SleepAmbientService, Home Widget)
+ *  - Copies widget XML resources, status-bar cat icon, and pixel-cat launcher icons
+ *  - Patches AndroidManifest.xml with full permissions, services, receivers & lock-screen flags
+ *  - Configures aaptOptions { noCompress 'wav' } for instant zero-latency MediaPlayer streaming
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -22,6 +22,16 @@ const SOUND_FILES = [
   'alarm_04_boss_alarm.wav',
   'alarm_05_kyoto_chime.wav',
   'alarm_06_midnight_lofi.wav',
+  'alarm_07_dungeon_boss.wav',
+  'alarm_08_tropical_beach.wav',
+  'alarm_09_jazz_cafe.wav',
+  'alarm_10_sakura_waltz.wav',
+  'alarm_11_cyber_meow.wav',
+  'alarm_12_cat_choir.wav',
+  'sleep_01_rain_window.wav',
+  'sleep_02_cat_purr_bed.wav',
+  'sleep_03_night_crickets.wav',
+  'sleep_04_lullaby_stars.wav',
 ];
 
 const JAVA_FILES = [
@@ -30,34 +40,36 @@ const JAVA_FILES = [
   'AlarmScheduler.java',
   'AlarmReceiver.java',
   'AlarmRingingService.java',
+  'SleepAmbientService.java',
+  'MeowAlarmWidgetProvider.java',
 ];
 
 async function exists(p) {
-  try {
-    await fs.access(p);
-    return true;
-  } catch {
-    return false;
-  }
+  try { await fs.access(p); return true; } catch { return false; }
 }
 
 async function copyResources() {
   const rawDir = path.join(androidRes, 'raw');
   const drawableDir = path.join(androidRes, 'drawable');
+  const layoutDir = path.join(androidRes, 'layout');
+  const xmlDir = path.join(androidRes, 'xml');
   await fs.mkdir(rawDir, { recursive: true });
   await fs.mkdir(drawableDir, { recursive: true });
+  await fs.mkdir(layoutDir, { recursive: true });
+  await fs.mkdir(xmlDir, { recursive: true });
 
   for (const file of SOUND_FILES) {
-    await fs.copyFile(
-      path.join(rootDir, 'android-resources', 'sounds', file),
-      path.join(rawDir, file),
-    );
+    await fs.copyFile(path.join(rootDir, 'android-resources', 'sounds', file), path.join(rawDir, file));
   }
-  await fs.copyFile(
-    path.join(rootDir, 'android-resources', 'ic_stat_alarm.png'),
-    path.join(drawableDir, 'ic_stat_alarm.png'),
-  );
-  console.log(`Copied ${SOUND_FILES.length} WAV alarm sounds to res/raw/ and ic_stat_alarm.png.`);
+  await fs.copyFile(path.join(rootDir, 'android-resources', 'ic_stat_alarm.png'), path.join(drawableDir, 'ic_stat_alarm.png'));
+
+  // Widget XML resources
+  const widgetResSrc = path.join(rootDir, 'android-native', 'res');
+  await fs.copyFile(path.join(widgetResSrc, 'meow_alarm_widget.xml'), path.join(layoutDir, 'meow_alarm_widget.xml'));
+  await fs.copyFile(path.join(widgetResSrc, 'meow_alarm_widget_info.xml'), path.join(xmlDir, 'meow_alarm_widget_info.xml'));
+  await fs.copyFile(path.join(widgetResSrc, 'widget_alarm_bg.xml'), path.join(drawableDir, 'widget_alarm_bg.xml'));
+
+  console.log(`Copied ${SOUND_FILES.length} stereo HD WAVs, status icon & Home Screen Widget XMLs.`);
 }
 
 async function copyLauncherIcons() {
@@ -73,9 +85,8 @@ async function copyLauncherIcons() {
     await fs.copyFile(maskIcon, path.join(dir, 'ic_launcher_foreground.png'));
   }
 
-  const bgPath = path.join(androidRes, 'values', 'ic_launcher_background.xml');
   await fs.writeFile(
-    bgPath,
+    path.join(androidRes, 'values', 'ic_launcher_background.xml'),
     `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FDF6EA</color>\n</resources>\n`,
     'utf8',
   );
@@ -84,23 +95,12 @@ async function copyLauncherIcons() {
 
 async function installNativeAlarmEngine() {
   const srcDir = path.join(rootDir, 'android-native');
-  const destDir = path.join(
-    rootDir,
-    'android',
-    'app',
-    'src',
-    'main',
-    'java',
-    'com',
-    'nurvyymelon',
-    'meowalarm',
-  );
+  const destDir = path.join(rootDir, 'android', 'app', 'src', 'main', 'java', 'com', 'nurvyymelon', 'meowalarm');
   await fs.mkdir(destDir, { recursive: true });
-
   for (const file of JAVA_FILES) {
     await fs.copyFile(path.join(srcDir, file), path.join(destDir, file));
   }
-  console.log(`Installed ${JAVA_FILES.length} native Java alarm classes.`);
+  console.log(`Installed ${JAVA_FILES.length} native Java classes.`);
 }
 
 async function patchAndroidManifest() {
@@ -124,7 +124,6 @@ async function patchAndroidManifest() {
     xml = xml.replace('</manifest>', `${block}\n</manifest>`);
   }
 
-  // Enable lock-screen display on MainActivity
   if (!xml.includes('android:showWhenLocked')) {
     xml = xml.replace(
       'android:name=".MainActivity"',
@@ -132,10 +131,14 @@ async function patchAndroidManifest() {
     );
   }
 
-  // Register AlarmRingingService & AlarmReceiver
   if (!xml.includes('AlarmRingingService')) {
     const components = `        <service
             android:name=".AlarmRingingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <service
+            android:name=".SleepAmbientService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
@@ -154,18 +157,29 @@ async function patchAndroidManifest() {
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".MeowAlarmWidgetProvider"
+            android:exported="true"
+            android:label="MeowAlarm">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/meow_alarm_widget_info" />
+        </receiver>
     </application>`;
     xml = xml.replace('    </application>', components);
   }
 
   await fs.writeFile(manifestPath, xml, 'utf8');
-  console.log('Patched AndroidManifest.xml with full alarm permissions, service, receiver & lock-screen flags.');
+  console.log('Patched AndroidManifest.xml with Alarm + Sleep services, receivers & Home Widget.');
 }
 
 async function patchStyles() {
   const stylesPath = path.join(androidRes, 'values', 'styles.xml');
   if (!(await exists(stylesPath))) return;
-
   const stylesXml = `<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
@@ -192,15 +206,22 @@ async function patchStyles() {
 </resources>
 `;
   await fs.writeFile(stylesPath, stylesXml, 'utf8');
-  console.log('Patched values/styles.xml for clean cozy pixel status bar.');
 }
 
 async function patchBuildGradle() {
   const gradlePath = path.join(rootDir, 'android', 'app', 'build.gradle');
   if (!(await exists(gradlePath))) return;
   let gradle = await fs.readFile(gradlePath, 'utf8');
-  gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 1');
-  gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.0.0"');
+  gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 20');
+  gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "2.0.0"');
+
+  // Keep Stereo HD WAV files uncompressed in APK for zero-latency MediaPlayer streaming (AGP 8.7+)
+  if (!gradle.includes('androidResources')) {
+    gradle = gradle.replace(
+      /    buildTypes \{/,
+      `    androidResources {\n        noCompress += ['wav']\n    }\n    buildTypes {`,
+    );
+  }
 
   if (!gradle.includes('signingConfigs')) {
     const signingAndBuildTypes = `    signingConfigs {
@@ -222,7 +243,7 @@ async function patchBuildGradle() {
   }
 
   await fs.writeFile(gradlePath, gradle, 'utf8');
-  console.log('Updated android/app/build.gradle (v1.0.0, optional release signing).');
+  console.log('Updated android/app/build.gradle (v2.0.0, code 20, noCompress wav).');
 }
 
 async function main() {

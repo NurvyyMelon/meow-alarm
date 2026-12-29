@@ -29,12 +29,12 @@ jobs:
       - name: Install Capacitor dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Generate 6 pixel-cat WAV alarm sounds & PNG icons
+      - name: Generate 16 Stereo HD WAV sounds, 10 cats, 24 wearables & 6 HD scenes
         run: |
           npm run generate:sounds
           npm run generate:assets
 
-      - name: Run alarm logic tests
+      - name: Run alarm logic & asset integrity tests
         run: npm test
 
       - name: Prepare standalone web bundle into www/
@@ -43,13 +43,13 @@ jobs:
       - name: Add Capacitor Android project
         run: npx cap add android
 
-      - name: Configure native Android alarm engine, 6 sounds, icons & manifest
+      - name: Configure native Android engine, 16 stereo WAVs, widget & manifest
         run: npm run configure:android
 
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Build MeowAlarm APK (Signed Release if keystore secrets exist, else Debug APK)
+      - name: Build MeowAlarm v2.0.0 APK
         working-directory: android
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -67,22 +67,23 @@ jobs:
             ./gradlew assembleDebug --no-daemon
             cp app/build/outputs/apk/debug/app-debug.apk ../MeowAlarm.apk
           fi
+          ls -lh ../MeowAlarm.apk
 
       - name: Upload MeowAlarm.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MeowAlarm-Android-APK-v1.0.0
+          name: MeowAlarm-v2.0.0-MEGA-APK
           path: MeowAlarm.apk
 
-      - name: Publish MeowAlarm.apk to GitHub Release
+      - name: Publish MeowAlarm.apk to GitHub Release v2.0.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.0"
+          TAG="v2.0.0"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" MeowAlarm.apk --clobber
           else
             gh release create "$TAG" MeowAlarm.apk \
-              --title "MeowAlarm v1.0.0 — Alarm Custom Pixel Kucing (6 Suara + Audio Custom HP)" \
-              --notes "Rilis perdana MeowAlarm v1.0.0! Fitur: 7 Ras Kucing Pixel + 18 Aksesoris Pixel + 4 Tema HP, Semua 6 Suara Alarm Pixel-Kucing (Chiptune Sunrise, Kotak Musik Mochi, Pixel Arcade, Bos Kucing Galak, Pagi Kyoto, Midnight Lo-Fi), Pilih File MP3/WAV Custom dari HP, 4 Misi Matikan Alarm (Normal, Elus 5x, Tangkap 5 Ikan, Hitung Cepat), Mode Nightstand, serta Engine Native Android AlarmManager + Full-Screen Lock Screen!"
+              --title "MeowAlarm v2.0.0 — MEGA UPDATE (~20 MB Stereo HD Edition)" \
+              --notes "MEGA UPDATE v2.0.0 (~20 MB Stereo HD!): 12 Ringtone Alarm Pixel-Kucing Stereo 44.1kHz HD (+6 lagu baru: Dungeon Boss, Pantai Tropis, Kafe Jazz, Sakura Waltz, Hyper Cyber, Pasukan Kucing Subuh) + 4 Soundscape Pengantar Tidur Stereo HD (Hujan Jendela, Dengkuran ASMR, Malam Desa, Lullaby 8-Bit) dengan Sleep Timer background native, 6 Latar Kamar Pixel Art HD (540x960), 10 Ras Kucing Pixel + 24 Aksesoris + 5 Tema HP (Cyberpunk Neon), 6 Misi Matikan Alarm (+Memory Match & Kocok HP 15x), Kalkulator Siklus Tidur 90 Menit, Timer Kilat, Stopwatch, Gamifikasi Streak/Level/Koin Ikan/8 Lencana, & Widget Home Screen Android Native!"
           fi

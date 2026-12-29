@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meow-alarm-v1.0.0';
+const CACHE_NAME = 'meow-alarm-v2.0.0';
 const PRECACHE = [
   './',
   './index.html',
@@ -13,6 +13,12 @@ const PRECACHE = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './scenes/scene_cozy_bedroom.png',
+  './scenes/scene_tokyo_night.png',
+  './scenes/scene_sakura_garden.png',
+  './scenes/scene_matcha_cafe.png',
+  './scenes/scene_pixel_galaxy.png',
+  './scenes/scene_beach_sunrise.png',
 ];
 
 self.addEventListener('install', (event) => {

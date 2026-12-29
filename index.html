@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fdf6ea" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>MeowAlarm — Alarm Pixel Kucing</title>
+  <title>MeowAlarm v2.0 — Mega Pixel Cat Alarm</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="./styles.css" />
@@ -18,7 +18,7 @@
       <div class="brand">
         <span class="brand-badge">🐾</span>
         <div>
-          <h1 class="brand-title">MeowAlarm</h1>
+          <h1 class="brand-title">MeowAlarm <span class="ver-pill">v2.0</span></h1>
           <p class="brand-sub" id="brandSub">Mochi siap bangunin kamu</p>
         </div>
       </div>
@@ -32,22 +32,29 @@
     <main class="viewport">
       <!-- TAB 1: ALARMS -->
       <section class="tab-panel active" id="tab-alarms">
-        <!-- Live Clock + Cat Sanctuary Hero Card -->
-        <div class="hero-card">
-          <div class="hero-left">
-            <div class="live-clock" id="liveClock">06:00</div>
-            <div class="live-date" id="liveDate">Senin, 29 Des</div>
-            <div class="next-alarm-pill" id="nextAlarmPill">⏰ Tidak ada alarm aktif</div>
-          </div>
-          <div class="hero-cat-wrap">
-            <button class="cat-stage-btn" id="heroCatBtn" type="button" aria-label="Elus kucing">
-              <canvas id="heroCatCanvas" width="120" height="120"></canvas>
-            </button>
-            <div class="cat-speech" id="catSpeech">Tap aku!</div>
+        <!-- Hero Card with HD Pixel Room Scene -->
+        <div class="hero-card" id="heroCard">
+          <div class="hero-scene-bg" id="heroSceneBg"></div>
+          <div class="hero-content">
+            <div class="hero-left">
+              <div class="live-clock" id="liveClock">06:00</div>
+              <div class="live-date" id="liveDate">Senin, 29 Des</div>
+              <div class="next-alarm-pill" id="nextAlarmPill">⏰ Tidak ada alarm aktif</div>
+              <div class="hero-stats-row">
+                <span class="stat-pill" id="heroStreakPill">🔥 0 hari</span>
+                <span class="stat-pill" id="heroLevelPill">⭐ Lv.1</span>
+                <span class="stat-pill" id="heroCoinPill">🐟 30</span>
+              </div>
+            </div>
+            <div class="hero-cat-wrap">
+              <button class="cat-stage-btn" id="heroCatBtn" type="button" aria-label="Elus kucing">
+                <canvas id="heroCatCanvas" width="120" height="120"></canvas>
+              </button>
+              <div class="cat-speech" id="catSpeech">Tap aku!</div>
+            </div>
           </div>
         </div>
 
-        <!-- Alarm List Section -->
         <div class="section-row">
           <h2 class="section-title">Daftar Alarm Kamu</h2>
           <button class="btn-add-inline" id="btnAddAlarmTop" type="button">+ Tambah</button>
@@ -58,19 +65,19 @@
         <div class="empty-state hidden" id="emptyAlarms">
           <div class="empty-emoji">😴</div>
           <div class="empty-title">Belum ada alarm</div>
-          <div class="empty-sub">Ketuk tombol <strong>+ Tambah</strong> untuk bikin alarm pixel kucing pertamamu!</div>
+          <div class="empty-sub">Ketuk <strong>+ Tambah</strong> untuk bikin alarm pixel kucing pertamamu!</div>
         </div>
       </section>
 
-      <!-- TAB 2: STUDIO SUARA -->
+      <!-- TAB 2: STUDIO SUARA (12 STEREO HD + CUSTOM MP3) -->
       <section class="tab-panel" id="tab-sounds">
         <div class="info-banner">
-          <div class="info-banner-title">🎵 Studio Suara MeowAlarm</div>
-          <div class="info-banner-sub">Semua 6 suara pixel-kucing sudah masuk APK! Kamu juga bisa tambahkan lagu/audio MP3/WAV sendiri dari HP.</div>
+          <div class="info-banner-title">🎵 Studio 12 Suara Stereo HD + Custom HP</div>
+          <div class="info-banner-sub">Semua 12 ringtone pixel-kucing sudah dibundel Stereo 44.1kHz di dalam APK! Bisa juga tambah lagu MP3/WAV sendiri.</div>
         </div>
 
         <div class="section-row">
-          <h2 class="section-title">6 Suara Bawaan Pixel-Kucing</h2>
+          <h2 class="section-title">12 Suara Bawaan Stereo HD</h2>
           <button class="btn-ghost-sm" id="btnStopStudioAudio" type="button">■ Stop</button>
         </div>
         <div class="sound-cards" id="studioPresetList"></div>
@@ -83,10 +90,107 @@
         <div class="custom-sound-list" id="studioCustomList"></div>
       </section>
 
-      <!-- TAB 3: KUCING & TEMA -->
+      <!-- TAB 3: TIDUR & ALAT (SLEEP SOUNDSCAPE + CYCLE CALC + TIMER + STOPWATCH) -->
+      <section class="tab-panel" id="tab-sleep">
+        <div class="subtab-bar" id="sleepSubtabs">
+          <button class="chip-btn active" data-sub="ambient" type="button">🌧️ Pengantar Tidur</button>
+          <button class="chip-btn" data-sub="cycle" type="button">🛏️ Siklus Tidur</button>
+          <button class="chip-btn" data-sub="timer" type="button">⏳ Timer</button>
+          <button class="chip-btn" data-sub="stopwatch" type="button">⏱️ Stopwatch</button>
+        </div>
+
+        <!-- Subpanel A: 4 Stereo HD Sleep Soundscapes -->
+        <div class="subpanel active" id="sub-ambient">
+          <div class="card-block">
+            <div class="field-row-between">
+              <h3 class="block-title">🌙 Pengantar Tidur Stereo HD</h3>
+              <span class="tag-chip" id="sleepTimerBadge">Timer: Mati</span>
+            </div>
+            <p class="block-sub">Putar suara alam & dengkuran kucing ASMR di background — otomatis mati halus saat timer selesai!</p>
+            <div class="sleep-grid" id="sleepSoundGrid"></div>
+            <div class="field-group" style="margin-top: 12px;">
+              <div class="field-row-between">
+                <span class="field-label">Volume Tidur</span>
+                <span class="field-hint" id="sleepVolVal">65%</span>
+              </div>
+              <input type="range" id="sleepVolRange" class="pixel-range" min="10" max="100" step="5" value="65" />
+            </div>
+            <div class="field-group" style="margin-top: 10px;">
+              <span class="field-label">Sleep Timer Otomatis Mati</span>
+              <div class="chip-row" id="sleepTimerChips">
+                <button class="chip-btn" data-mins="15" type="button">15 mnt</button>
+                <button class="chip-btn active" data-mins="30" type="button">30 mnt</button>
+                <button class="chip-btn" data-mins="45" type="button">45 mnt</button>
+                <button class="chip-btn" data-mins="60" type="button">60 mnt</button>
+                <button class="chip-btn" data-mins="0" type="button">∞ Terus</button>
+              </div>
+            </div>
+            <button class="btn-secondary" id="btnStopSleepAmbient" type="button" style="margin-top: 12px;">■ Matikan Suara Tidur</button>
+          </div>
+        </div>
+
+        <!-- Subpanel B: 90-Minute Sleep Cycle Calculator -->
+        <div class="subpanel" id="sub-cycle">
+          <div class="card-block">
+            <h3 class="block-title">🛏️ Kalkulator Siklus Tidur (90 Menit)</h3>
+            <p class="block-sub">Pilih jam bangun yang kamu mau — biar bangun di akhir siklus tidur & badan terasa segar!</p>
+            <div class="cycle-input-row">
+              <label class="field-label" for="cycleWakeTime">Mau bangun jam:</label>
+              <input type="time" id="cycleWakeTime" class="pixel-input" value="06:00" style="width: 140px;" />
+            </div>
+            <div class="cycle-results" id="cycleResults"></div>
+          </div>
+        </div>
+
+        <!-- Subpanel C: Quick Pixel Timer -->
+        <div class="subpanel" id="sub-timer">
+          <div class="card-block" style="text-align: center;">
+            <h3 class="block-title">⏳ Timer Kilat Pixel</h3>
+            <div class="tool-clock" id="quickTimerDisplay">20:00</div>
+            <div class="chip-row" style="justify-content: center; margin-bottom: 12px;" id="timerPresetRow">
+              <button class="chip-btn" data-sec="180" type="button">🍜 3 mnt</button>
+              <button class="chip-btn" data-sec="600" type="button">☕ 10 mnt</button>
+              <button class="chip-btn active" data-sec="1200" type="button">😴 Nap 20 mnt</button>
+              <button class="chip-btn" data-sec="1500" type="button">🍅 Fokus 25 mnt</button>
+            </div>
+            <div class="test-btn-row">
+              <button class="btn-primary" id="btnTimerToggle" type="button">▶ Mulai</button>
+              <button class="btn-secondary" id="btnTimerReset" type="button">↺ Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subpanel D: Pixel Stopwatch -->
+        <div class="subpanel" id="sub-stopwatch">
+          <div class="card-block" style="text-align: center;">
+            <h3 class="block-title">⏱️ Stopwatch Pixel</h3>
+            <div class="tool-clock" id="stopwatchDisplay">00:00.00</div>
+            <div class="test-btn-row">
+              <button class="btn-primary" id="btnSwToggle" type="button">▶ Mulai</button>
+              <button class="btn-secondary" id="btnSwLap" type="button">🏁 Lap / Reset</button>
+            </div>
+            <div class="lap-list" id="stopwatchLaps"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: KUCING, KAMAR HD & PROFIL GAMIFIKASI -->
       <section class="tab-panel" id="tab-cat">
-        <div class="cat-preview-card">
-          <canvas id="customizeCatCanvas" width="144" height="144"></canvas>
+        <div class="cat-preview-card" id="customCatCard">
+          <div class="cat-stage-backdrop" id="customSceneBackdrop">
+            <canvas id="customizeCatCanvas" width="144" height="144"></canvas>
+          </div>
+          <div class="level-bar-wrap">
+            <div class="field-row-between">
+              <span class="field-label" id="profileLevelTitle">Lv.1 • Anak Kucing Mengantuk</span>
+              <span class="field-hint" id="profileXpText">0 / 60 XP</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="profileXpBar" style="width:0%"></div></div>
+            <div class="snack-row">
+              <span class="stat-pill" id="profileCoinsBadge">🐟 30 Koin Ikan</span>
+              <button class="btn-add-inline" id="btnFeedCat" type="button">🐟 Beri Snack (-10)</button>
+            </div>
+          </div>
           <div class="cat-name-row">
             <input type="text" id="catNameInput" class="pixel-input" maxlength="16" placeholder="Nama kucing (mis. Mochi)" />
             <button class="btn-primary-sm" id="btnSaveCatName" type="button">Simpan</button>
@@ -100,25 +204,35 @@
           </div>
         </div>
 
-        <h2 class="section-title" style="margin-top: 16px;">7 Ras Kucing Pixel (Workspace)</h2>
+        <h2 class="section-title" style="margin-top: 16px;">🖼️ 6 Latar Kamar Pixel Art HD</h2>
+        <div class="scene-grid" id="sceneGrid"></div>
+
+        <h2 class="section-title" style="margin-top: 16px;">🐱 10 Ras Kucing Pixel (7 Workspace + 3 Baru)</h2>
         <div class="cat-grid" id="catGrid"></div>
 
-        <h2 class="section-title" style="margin-top: 16px;">Tema Tampilan HP</h2>
+        <h2 class="section-title" style="margin-top: 16px;">🎨 5 Tema Tampilan HP</h2>
         <div class="theme-grid" id="themeGrid"></div>
 
-        <h2 class="section-title" style="margin-top: 16px;">Aksesoris Pixel Kucing</h2>
+        <h2 class="section-title" style="margin-top: 16px;">👑 24 Aksesoris Pixel Kucing</h2>
         <div class="acc-tabs" id="accSlotTabs">
           <button class="chip-btn active" data-slot="head" type="button">👑 Kepala</button>
           <button class="chip-btn" data-slot="eyes" type="button">😎 Mata</button>
           <button class="chip-btn" data-slot="neck" type="button">🪽 Leher & Sayap</button>
         </div>
         <div class="acc-grid" id="accGrid"></div>
+
+        <!-- Wake-up 7-day Stats & Achievements -->
+        <div class="card-block" style="margin-top: 16px;">
+          <h3 class="block-title">📊 Statistik Bangun 7 Hari & Lencana</h3>
+          <div class="week-chart" id="weekChart"></div>
+          <div class="ach-grid" id="achGrid"></div>
+        </div>
       </section>
 
-      <!-- TAB 4: ANDROID APK & IZIN -->
+      <!-- TAB 5: ANDROID APK, WIDGET & IZIN -->
       <section class="tab-panel" id="tab-apk">
         <div class="info-banner">
-          <div class="info-banner-title">📱 Status Alarm Native Android</div>
+          <div class="info-banner-title">📱 MeowAlarm v2.0.0 MEGA — Engine Android</div>
           <div class="info-banner-sub" id="nativeModeDesc">Mendeteksi environment...</div>
         </div>
 
@@ -126,7 +240,7 @@
 
         <div class="card-block" style="margin-top: 14px;">
           <h3 class="block-title">🧪 Tes Alarm Lock Screen (5 Detik)</h3>
-          <p class="block-sub">Tekan tombol di bawah lalu langsung matikan layar HP-mu. Dalam 5 detik, MeowAlarm akan membangunkan layar penuh dengan suara pilihanmu!</p>
+          <p class="block-sub">Tekan tombol di bawah lalu matikan layar HP-mu. Dalam 5 detik, layar penuh kucing pixel + suara Stereo HD akan langsung menyala!</p>
           <div class="test-btn-row">
             <button class="btn-primary" id="btnTestNative5s" type="button">⏰ Tes Alarm 5 Detik</button>
             <button class="btn-secondary" id="btnTestNow" type="button">🔔 Simulasi Sekarang</button>
@@ -134,18 +248,22 @@
         </div>
 
         <div class="card-block" style="margin-top: 14px;">
+          <h3 class="block-title">🧩 Widget Layar Utama Android (BARU!)</h3>
+          <p class="block-sub">Tahan layar utama (Home Screen) HP Android-mu → pilih <strong>Widget</strong> → cari <strong>MeowAlarm</strong> untuk memasang widget jam alarm berikutnya & streak kucing langsung di beranda!</p>
+        </div>
+
+        <div class="card-block" style="margin-top: 14px;">
           <h3 class="block-title">💡 Tips Agar Alarm 100% Bunyi di HP</h3>
           <ul class="tips-list">
-            <li>Pastikan izin <strong>Alarm Tepat Waktu</strong> & <strong>Notifikasi</strong> aktif.</li>
-            <li>Di Android 14/15/16, aktifkan izin <strong>Notifikasi Layar Penuh</strong> agar layar kucing langsung muncul saat HP terkunci.</li>
+            <li>Pastikan izin <strong>Notifikasi</strong>, <strong>Alarm Tepat Waktu</strong>, dan <strong>Layar Penuh</strong> aktif.</li>
             <li>Di HP Xiaomi/HyperOS, Samsung, Oppo, atau Vivo, atur baterai MeowAlarm ke <strong>Tidak Dibatasi</strong>.</li>
-            <li>MeowAlarm menggunakan stream <strong>Volume Alarm</strong> (tetap bunyi walau HP mode senyap!).</li>
+            <li>MeowAlarm menggunakan stream <strong>Volume Alarm</strong> (tetap bunyi meski HP mode senyap!).</li>
           </ul>
         </div>
       </section>
     </main>
 
-    <!-- Bottom Navigation Dock -->
+    <!-- Bottom Navigation Dock (5 Tabs) -->
     <nav class="bottom-nav" aria-label="Navigasi Utama">
       <button class="nav-item active" data-tab="alarms" type="button">
         <span class="nav-ico">⏰</span>
@@ -155,13 +273,17 @@
         <span class="nav-ico">🎵</span>
         <span class="nav-lbl">Suara</span>
       </button>
+      <button class="nav-item" data-tab="sleep" type="button">
+        <span class="nav-ico">🌙</span>
+        <span class="nav-lbl">Tidur</span>
+      </button>
       <button class="nav-item" data-tab="cat" type="button">
         <span class="nav-ico">🐱</span>
         <span class="nav-lbl">Kucing</span>
       </button>
       <button class="nav-item" data-tab="apk" type="button">
         <span class="nav-ico">⚙️</span>
-        <span class="nav-lbl">Izin APK</span>
+        <span class="nav-lbl">APK</span>
       </button>
     </nav>
   </div>
@@ -176,7 +298,6 @@
       </div>
 
       <div class="modal-body">
-        <!-- Time Stepper / Picker -->
         <div class="time-picker-box">
           <div class="time-col">
             <button class="step-btn" id="btnHourUp" type="button">▲</button>
@@ -191,13 +312,11 @@
           </div>
         </div>
 
-        <!-- Label -->
         <div class="field-group">
           <label class="field-label" for="inputLabel">Nama / Label Alarm</label>
           <input class="pixel-input" id="inputLabel" type="text" maxlength="32" placeholder="Misal: Bangun Subuh, Kuliah Pagi..." />
         </div>
 
-        <!-- Repeat Days -->
         <div class="field-group">
           <div class="field-row-between">
             <span class="field-label">Ulangi Hari</span>
@@ -212,16 +331,14 @@
           </div>
         </div>
 
-        <!-- Sound Selector (ALL 6 Presets + Custom Audio Picker) -->
         <div class="field-group">
           <div class="field-row-between">
-            <span class="field-label">Pilih Suara Alarm</span>
-            <button class="btn-ghost-sm" id="btnEditImportAudio" type="button">+ Pilih MP3/WAV HP</button>
+            <span class="field-label">Pilih Suara Alarm (12 Stereo HD + Custom)</span>
+            <button class="btn-ghost-sm" id="btnEditImportAudio" type="button">+ MP3/WAV HP</button>
           </div>
           <div class="edit-sound-list" id="editSoundList"></div>
         </div>
 
-        <!-- Volume + Fade-in + Vibrate -->
         <div class="field-group">
           <div class="field-row-between">
             <span class="field-label">Volume Alarm</span>
@@ -244,7 +361,6 @@
           </div>
         </div>
 
-        <!-- Snooze Duration -->
         <div class="field-group">
           <span class="field-label">Durasi Tunda (Snooze)</span>
           <div class="chip-row" id="editSnoozeRow">
@@ -255,9 +371,8 @@
           </div>
         </div>
 
-        <!-- Mission Mode -->
         <div class="field-group">
-          <span class="field-label">Cara Matikan Alarm (Misi Bangun)</span>
+          <span class="field-label">Cara Matikan Alarm (6 Misi Bangun)</span>
           <div class="mission-grid" id="editMissionGrid"></div>
         </div>
 
@@ -266,8 +381,9 @@
     </div>
   </div>
 
-  <!-- FULL-SCREEN ALARM RINGING OVERLAY -->
+  <!-- FULL-SCREEN ALARM RINGING OVERLAY (WITH HD PIXEL SCENE) -->
   <div class="ring-overlay hidden" id="ringOverlay" role="alertdialog" aria-modal="true">
+    <div class="ring-scene-bg" id="ringSceneBg"></div>
     <div class="ring-inner">
       <div class="ring-badge">⏰ MEOWALARM BERBUNYI</div>
       <div class="ring-clock" id="ringClock">06:00</div>
@@ -278,7 +394,6 @@
         <canvas id="ringCatCanvas" width="168" height="168"></canvas>
       </div>
 
-      <!-- Dynamic Mission Area -->
       <div class="mission-box" id="missionBox"></div>
 
       <div class="ring-footer">
@@ -289,14 +404,14 @@
 
   <!-- NIGHTSTAND CLOCK OVERLAY -->
   <div class="nightstand-overlay hidden" id="nightstandOverlay">
+    <div class="nightstand-scene-bg" id="nightstandSceneBg"></div>
     <button class="nightstand-close" id="btnCloseNightstand" type="button">✕ Tutup</button>
     <div class="nightstand-clock" id="nightstandClock">06:00</div>
     <div class="nightstand-date" id="nightstandDate">Senin, 29 Des</div>
-    <canvas id="nightstandCatCanvas" width="160" height="160"></canvas>
+    <canvas id="nightstandCatCanvas" width="160" height="160" style="position:relative;z-index:2;"></canvas>
     <div class="nightstand-next" id="nightstandNext">Alarm berikutnya: 06:00</div>
   </div>
 
-  <!-- Toast Banner -->
   <div class="toast hidden" id="toast"></div>
 
   <script type="module" src="./app.js"></script>

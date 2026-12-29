@@ -1,4 +1,4 @@
-// Auto-generated self-contained pixel cat pack for MeowAlarm (from workspace pixel-cat & meow-minum)
+// Auto-generated self-contained MeowAlarm v2.0.0 Pixel Cat Pack
 export const GRID_WIDTH = 24;
 export const GRID_HEIGHT = 24;
 export const PALETTE_IDS = [
@@ -8,7 +8,10 @@ export const PALETTE_IDS = [
   "midnight",
   "sakura",
   "matcha",
-  "siamese"
+  "siamese",
+  "cyber",
+  "honey",
+  "ragdoll"
 ];
 export const PALETTES = {
   "ginger": {
@@ -163,6 +166,72 @@ export const PALETTES = {
       "H": "#ff6b8b",
       "Z": "#93c5fd",
       "D": "#2c1e183d"
+    }
+  },
+  "cyber": {
+    "id": "cyber",
+    "name": "Cyber Neon",
+    "subtitle": "Midnight synthwave fur with glowing cyan visor eyes",
+    "colors": {
+      ".": null,
+      "O": "#0a081e",
+      "B": "#1f1b4d",
+      "L": "#3b358c",
+      "S": "#141136",
+      "M": "#ec4899",
+      "W": "#c4f1ff",
+      "P": "#f472b6",
+      "E": "#06b6d4",
+      "G": "#ffffff",
+      "C": "#ec4899",
+      "Y": "#22d3ee",
+      "H": "#f43f5e",
+      "Z": "#38bdf8",
+      "D": "#0a081e55"
+    }
+  },
+  "honey": {
+    "id": "honey",
+    "name": "Golden Honey",
+    "subtitle": "Warm butterscotch gold coat & emerald eyes",
+    "colors": {
+      ".": null,
+      "O": "#422808",
+      "B": "#f5be4f",
+      "L": "#fde28a",
+      "S": "#d49226",
+      "M": "#b46e14",
+      "W": "#fffbeb",
+      "P": "#fb92a8",
+      "E": "#15803d",
+      "G": "#ecfdf5",
+      "C": "#ea580c",
+      "Y": "#fef08a",
+      "H": "#ff6b8b",
+      "Z": "#fde047",
+      "D": "#42280840"
+    }
+  },
+  "ragdoll": {
+    "id": "ragdoll",
+    "name": "Cloud Ragdoll",
+    "subtitle": "Snow-white fluffy coat, slate points & sapphire eyes",
+    "colors": {
+      ".": null,
+      "O": "#252a38",
+      "B": "#f8fafc",
+      "L": "#ffffff",
+      "S": "#dbe4f0",
+      "M": "#64748b",
+      "W": "#ffffff",
+      "P": "#f9a8d4",
+      "E": "#2563eb",
+      "G": "#e0f2fe",
+      "C": "#6366f1",
+      "Y": "#facc15",
+      "H": "#fb7185",
+      "Z": "#93c5fd",
+      "D": "#252a3838"
     }
   }
 };
@@ -876,6 +945,239 @@ export const WEARABLES = [
         5,
         6,
         ".OOOOOOOO."
+      ]
+    ]
+  },
+  {
+    "id": "acc-astronaut",
+    "slot": "head",
+    "name": "Helm Astronot",
+    "emoji": "🧑‍🚀",
+    "desc": "Helm luar angkasa kaca transparan",
+    "colors": {
+      "O": "#334155",
+      "W": "#f8fafc",
+      "G": "#bae6fd77",
+      "L": "#ffffffbb"
+    },
+    "rows": [
+      [
+        1,
+        6,
+        ".OOOOOOOOOO."
+      ],
+      [
+        2,
+        4,
+        "OOWWWWWWWWWWO"
+      ],
+      [
+        3,
+        3,
+        "OWGLLGGGGGGGWO"
+      ],
+      [
+        4,
+        3,
+        "OWGLLGGGGGGGWO"
+      ],
+      [
+        5,
+        3,
+        "OWGGGGGGGGGGWO"
+      ]
+    ]
+  },
+  {
+    "id": "acc-moon",
+    "slot": "head",
+    "name": "Mahkota Bulan",
+    "emoji": "🌛",
+    "desc": "Bulan sabit emas berkilau di dahi",
+    "colors": {
+      "O": "#713f12",
+      "Y": "#fde047",
+      "W": "#fef9c3"
+    },
+    "rows": [
+      [
+        1,
+        10,
+        "OO."
+      ],
+      [
+        2,
+        9,
+        "OYO"
+      ],
+      [
+        3,
+        9,
+        "OYWO"
+      ],
+      [
+        4,
+        10,
+        "OOYO"
+      ],
+      [
+        5,
+        10,
+        ".OO."
+      ]
+    ]
+  },
+  {
+    "id": "acc-3d",
+    "slot": "eyes",
+    "name": "Kacamata 3D",
+    "emoji": "🎬",
+    "desc": "Kacamata retro merah-biru pixel!",
+    "colors": {
+      "O": "#1e293b",
+      "W": "#ffffff",
+      "R": "#ef4444",
+      "C": "#06b6d4"
+    },
+    "rows": [
+      [
+        7,
+        5,
+        "WWWWWW..WWWWWW"
+      ],
+      [
+        8,
+        5,
+        "WRRRRWWWWWCCCC"
+      ],
+      [
+        9,
+        6,
+        "WRRRW..WCCCW"
+      ],
+      [
+        10,
+        6,
+        "WWWWW..WWWWW"
+      ]
+    ]
+  },
+  {
+    "id": "acc-monocle",
+    "slot": "eyes",
+    "name": "Monokel Sultan",
+    "emoji": "🧐",
+    "desc": "Monokel emas elegan untuk kucing bangsawan",
+    "colors": {
+      "O": "#92400e",
+      "Y": "#fbbf24",
+      "G": "#e0f2fe88"
+    },
+    "rows": [
+      [
+        7,
+        14,
+        "YYYY"
+      ],
+      [
+        8,
+        13,
+        "YGGGY"
+      ],
+      [
+        9,
+        13,
+        "YGGGY"
+      ],
+      [
+        10,
+        14,
+        "YYYY"
+      ],
+      [
+        11,
+        17,
+        "Y"
+      ],
+      [
+        12,
+        17,
+        "Y"
+      ]
+    ]
+  },
+  {
+    "id": "acc-cape",
+    "slot": "neck",
+    "name": "Jubah Pahlawan",
+    "emoji": "🦸",
+    "desc": "Jubah merah berkibar anti-telat bangun!",
+    "colors": {
+      "O": "#7f1d1d",
+      "R": "#dc2626",
+      "L": "#f87171",
+      "Y": "#fbbf24"
+    },
+    "rows": [
+      [
+        13,
+        4,
+        "OO..OYYYYO..OO"
+      ],
+      [
+        14,
+        3,
+        "ORRO........ORRO"
+      ],
+      [
+        15,
+        2,
+        "OLRRO......ORRLO"
+      ],
+      [
+        16,
+        2,
+        "ORRRO......ORRRO"
+      ],
+      [
+        17,
+        2,
+        "ORRO........ORRO"
+      ]
+    ]
+  },
+  {
+    "id": "acc-bellgold",
+    "slot": "neck",
+    "name": "Lonceng Jumbo",
+    "emoji": "🔔",
+    "desc": "Lonceng emas raksasa ekstra nyaring",
+    "colors": {
+      "O": "#713f12",
+      "Y": "#facc15",
+      "L": "#fef08a",
+      "S": "#ca8a04"
+    },
+    "rows": [
+      [
+        13,
+        10,
+        "OOOO"
+      ],
+      [
+        14,
+        9,
+        "OLYSO"
+      ],
+      [
+        15,
+        9,
+        "OYYSO"
+      ],
+      [
+        16,
+        10,
+        "OOOO"
       ]
     ]
   },

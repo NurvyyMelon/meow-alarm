@@ -1,9 +1,8 @@
 /**
- * MeowAlarm — Hybrid Audio Engine (Browser Web Audio + IndexedDB Custom Audio)
- * Plays all 6 pixel-cat presets using the shared PCM synth (identical to Android WAVs),
- * plus supports user-uploaded MP3/WAV/OGG custom alarm audio in browser/PWA mode.
+ * MeowAlarm v2.0.0 — True-Stereo Hybrid Audio Engine (Browser Web Audio + IndexedDB Custom Audio)
+ * Plays all 12 Stereo HD alarm presets & 4 Stereo HD sleep soundscapes identically to Android WAVs.
  */
-import { SAMPLE_RATE, synthesizeAlarmPcm } from './sound-synth.js';
+import { SAMPLE_RATE, synthesizeStereoPcm } from './sound-synth.js';
 
 const IDB_NAME = 'MeowAlarmCustomAudioDB';
 const IDB_STORE = 'audioBlobs';
@@ -13,17 +12,18 @@ let activeSource = null;
 let activeGain = null;
 let activeHtmlAudio = null;
 let activeId = null;
+let sleepSource = null;
+let sleepGain = null;
+let sleepActiveId = null;
 let vibrateInterval = null;
-const pcmCache = {};
+const stereoCache = {};
 
 function getAudioContext() {
   if (typeof window === 'undefined') return null;
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
   if (!audioCtx) audioCtx = new Ctx();
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
-  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
 
@@ -31,15 +31,23 @@ export function unlockAudio() {
   getAudioContext();
 }
 
+function getStereoAudioBuffer(ctx, id) {
+  if (!stereoCache[id]) {
+    stereoCache[id] = synthesizeStereoPcm(id);
+  }
+  const st = stereoCache[id];
+  const buf = ctx.createBuffer(2, st.left.length, SAMPLE_RATE);
+  buf.copyToChannel(st.left, 0);
+  buf.copyToChannel(st.right, 1);
+  return buf;
+}
+
 function openAudioDb() {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') return reject(new Error('IndexedDB unavailable'));
     const req = indexedDB.open(IDB_NAME, 1);
     req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(IDB_STORE)) {
-        db.createObjectStore(IDB_STORE);
-      }
+      if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -79,9 +87,7 @@ export async function deleteWebCustomAudioBlob(id) {
       tx.oncomplete = () => resolve();
       tx.onerror = () => resolve();
     });
-  } catch {
-    // ignore
-  }
+  } catch {}
 }
 
 export function stopAllAudio() {
@@ -101,10 +107,7 @@ export function stopAllAudio() {
     } catch {}
     activeHtmlAudio = null;
   }
-  if (vibrateInterval) {
-    clearInterval(vibrateInterval);
-    vibrateInterval = null;
-  }
+  if (vibrateInterval) { clearInterval(vibrateInterval); vibrateInterval = null; }
   try { navigator?.vibrate?.(0); } catch {}
   activeId = null;
 }
@@ -118,15 +121,8 @@ export function playPresetSound(soundId, { loop = false, volume = 0.85, fadeIn =
   const ctx = getAudioContext();
   if (!ctx) return false;
 
-  if (!pcmCache[soundId]) {
-    pcmCache[soundId] = synthesizeAlarmPcm(soundId);
-  }
-  const pcm = pcmCache[soundId];
-  const buf = ctx.createBuffer(1, pcm.length, SAMPLE_RATE);
-  buf.copyToChannel(pcm, 0);
-
   const src = ctx.createBufferSource();
-  src.buffer = buf;
+  src.buffer = getStereoAudioBuffer(ctx, soundId);
   src.loop = !!loop;
 
   const gain = ctx.createGain();
@@ -194,6 +190,50 @@ export async function playWebCustomSound(customId, { loop = false, volume = 0.85
   }
 }
 
+/* ---------- Sleep Soundscape Web Player ---------- */
+export function stopSleepAmbientWeb() {
+  if (sleepSource) {
+    try { sleepSource.stop(); } catch {}
+    try { sleepSource.disconnect(); } catch {}
+    sleepSource = null;
+  }
+  if (sleepGain) {
+    try { sleepGain.disconnect(); } catch {}
+    sleepGain = null;
+  }
+  sleepActiveId = null;
+}
+
+export function playSleepAmbientWeb(soundId, volume = 0.65) {
+  stopSleepAmbientWeb();
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+  const src = ctx.createBufferSource();
+  src.buffer = getStereoAudioBuffer(ctx, soundId);
+  src.loop = true;
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.001, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(Math.max(0.05, Math.min(1, volume)), ctx.currentTime + 0.6);
+
+  src.connect(gain).connect(ctx.destination);
+  src.start();
+  sleepSource = src;
+  sleepGain = gain;
+  sleepActiveId = soundId;
+  return true;
+}
+
+export function setSleepAmbientWebVolume(volume = 0.65) {
+  if (sleepGain && audioCtx) {
+    sleepGain.gain.setTargetAtTime(Math.max(0.02, Math.min(1, volume)), audioCtx.currentTime, 0.08);
+  }
+}
+
+export function getSleepAmbientWebId() {
+  return sleepActiveId;
+}
+
 export function startAlarmVibration(enabled = true) {
   if (!enabled) return;
   try {
@@ -202,9 +242,7 @@ export function startAlarmVibration(enabled = true) {
     vibrateInterval = setInterval(() => {
       try { navigator.vibrate([450, 250, 450, 450]); } catch {}
     }, 1800);
-  } catch {
-    // ignore
-  }
+  } catch {}
 }
 
 export function playCuteMeowSfx(pitch = 1.0) {
@@ -214,22 +252,18 @@ export function playCuteMeowSfx(pitch = 1.0) {
   const osc = ctx.createOscillator();
   const filter = ctx.createBiquadFilter();
   const env = ctx.createGain();
-
   osc.type = 'triangle';
   osc.frequency.setValueAtTime(580 * pitch, now);
   osc.frequency.exponentialRampToValueAtTime(920 * pitch, now + 0.1);
   osc.frequency.exponentialRampToValueAtTime(610 * pitch, now + 0.28);
-
   filter.type = 'bandpass';
   filter.Q.value = 2.6;
   filter.frequency.setValueAtTime(1200, now);
   filter.frequency.exponentialRampToValueAtTime(2100, now + 0.1);
   filter.frequency.exponentialRampToValueAtTime(950, now + 0.28);
-
   env.gain.setValueAtTime(0.0001, now);
   env.gain.linearRampToValueAtTime(0.22, now + 0.03);
   env.gain.exponentialRampToValueAtTime(0.0001, now + 0.29);
-
   osc.connect(filter).connect(env).connect(ctx.destination);
   osc.start(now);
   osc.stop(now + 0.31);
@@ -250,5 +284,23 @@ export function playSuccessChime() {
     o.connect(g).connect(ctx.destination);
     o.start(now + i * 0.075);
     o.stop(now + i * 0.075 + 0.24);
+  });
+}
+
+export function playCoinSfx() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime + 0.005;
+  [987.77, 1318.51].forEach((freq, i) => {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(freq, now + i * 0.065);
+    g.gain.setValueAtTime(0.0001, now + i * 0.065);
+    g.gain.linearRampToValueAtTime(0.09, now + i * 0.065 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.065 + 0.16);
+    o.connect(g).connect(ctx.destination);
+    o.start(now + i * 0.065);
+    o.stop(now + i * 0.065 + 0.18);
   });
 }
