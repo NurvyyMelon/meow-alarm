@@ -53,6 +53,21 @@ async function main() {
     totalBytes += wav.length;
     console.log(`Generated ${id}.wav (${(stereo.left.length / SAMPLE_RATE).toFixed(2)}s stereo, ${(wav.length / 1024).toFixed(0)} KB)`);
   }
+  // Tiny 80ms crisp chime trigger specifically for Android IMPORTANCE_HIGH Heads-Up NotificationChannel
+  // (Android 10-16 / HyperOS / OneUI require non-null channel sound + vibration to display Heads-Up banners!)
+  const tickSamples = Math.floor(0.08 * SAMPLE_RATE);
+  const tickL = new Float32Array(tickSamples);
+  const tickR = new Float32Array(tickSamples);
+  for (let i = 0; i < tickSamples; i++) {
+    const t = i / SAMPLE_RATE;
+    const env = Math.min(1, t / 0.005) * Math.exp(-t * 48);
+    const sig = Math.sin(2 * Math.PI * 1046.5 * t) * env * 0.22;
+    tickL[i] = sig;
+    tickR[i] = sig;
+  }
+  const tickWav = encodeStereoWav16({ left: tickL, right: tickR });
+  await writeFile(path.join(OUT_DIR, 'alarm_trigger_tick.wav'), tickWav);
+  console.log(`Generated alarm_trigger_tick.wav (0.08s Heads-Up channel trigger, ${(tickWav.length / 1024).toFixed(1)} KB)`);
   console.log(`TOTAL 16 STEREO HD WAVs: ${(totalBytes / 1024 / 1024).toFixed(2)} MB`);
 }
 

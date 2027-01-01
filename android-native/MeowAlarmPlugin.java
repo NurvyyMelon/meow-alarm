@@ -13,6 +13,7 @@ import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
+import android.media.audiofx.LoudnessEnhancer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
@@ -52,6 +53,7 @@ public class MeowAlarmPlugin extends Plugin {
     private static final String TAG = "MeowAlarmPlugin";
     private static WeakReference<MeowAlarmPlugin> activeInstance = new WeakReference<>(null);
     private MediaPlayer previewPlayer;
+    private LoudnessEnhancer previewEnhancer;
 
     @Override
     public void load() {
@@ -335,6 +337,11 @@ public class MeowAlarmPlugin extends Plugin {
             previewPlayer.setVolume(vol, vol);
             previewPlayer.setOnCompletionListener(mp -> stopPreviewInternal());
             previewPlayer.prepare();
+            try {
+                previewEnhancer = new LoudnessEnhancer(previewPlayer.getAudioSessionId());
+                previewEnhancer.setTargetGain(450);
+                previewEnhancer.setEnabled(true);
+            } catch (Exception ignored) {}
             previewPlayer.start();
             call.resolve();
         } catch (Exception e) {
@@ -351,6 +358,10 @@ public class MeowAlarmPlugin extends Plugin {
     }
 
     private void stopPreviewInternal() {
+        if (previewEnhancer != null) {
+            try { previewEnhancer.setEnabled(false); previewEnhancer.release(); } catch (Exception ignored) {}
+            previewEnhancer = null;
+        }
         if (previewPlayer != null) {
             try { if (previewPlayer.isPlaying()) previewPlayer.stop(); } catch (Exception ignored) {}
             try { previewPlayer.release(); } catch (Exception ignored) {}

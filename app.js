@@ -835,11 +835,11 @@ async function renderApkTab() {
 
   if (!status.native) {
     desc.textContent = 'Berjalan di Mode Preview Web. Di APK Android, engine AlarmManager.setAlarmClock, SleepAmbientService, dan Home Screen Widget aktif penuh!';
-    permList.innerHTML = `<div class="perm-row"><div><div class="perm-name">Mode Preview Web / PWA</div><div class="perm-desc">Install MeowAlarm.apk v2.0.0 (~20 MB Stereo HD) di HP Android-mu.</div></div><span class="tag-chip">Web Mode</span></div>`;
+    permList.innerHTML = `<div class="perm-row"><div><div class="perm-name">Mode Preview Web / PWA</div><div class="perm-desc">Install MeowAlarm.apk v2.3.0 (~20.8 MB Stereo HD) di HP Android-mu.</div></div><span class="tag-chip">Web Mode</span></div>`;
     return;
   }
 
-  desc.textContent = 'Berjalan di Android APK Native v2.0.0! Pastikan semua izin hijau agar alarm & widget berjalan 100%.';
+  desc.textContent = 'Berjalan di Android APK Native v2.3.0! Pastikan Izin Notifikasi & Alarm Tepat Waktu hijau agar pop-up alarm + tombol Matikan langsung muncul.';
   const items = [
     { name: 'Izin Notifikasi (Android 13+)', desc: 'Wajib untuk layar alarm & kontrol Sleep Soundscape', ok: status.notifications === 'granted', actionLabel: 'Izinkan', action: async () => { await requestNativeNotificationPermission(); renderApkTab(); } },
     { name: 'Alarm Tepat Waktu (Exact Alarm)', desc: 'Alarm bunyi tepat di detiknya menembus Doze Mode', ok: status.exactAlarm === 'granted', actionLabel: 'Buka', action: () => openNativeExactAlarmSettings() },
@@ -868,7 +868,7 @@ function openAlarmEditor(existing = null) {
         id: `alarm-${Date.now()}`, hour: 6, minute: 0, label: '', days: [1, 2, 3, 4, 5],
         enabled: true, soundType: 'preset', soundId: state.defaultSoundId || 'alarm_01_sunrise_chip',
         customSoundId: null, customSoundName: '', customSoundPath: '',
-        volume: 85, fadeIn: true, vibrate: true, snoozeMinutes: 5, mission: 'pet', _isNew: true,
+        volume: 100, fadeIn: false, vibrate: true, snoozeMinutes: 5, mission: 'pet', _isNew: true,
       };
 
   document.getElementById('modalTitle').textContent = isNew ? 'Tambah Alarm Baru' : 'Edit Alarm';
@@ -1529,6 +1529,39 @@ function escapeHtml(str) {
   return String(str ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
+async function checkAndShowHomePermissionBanner({ autoPrompt = false } = {}) {
+  const banner = document.getElementById('homePermBanner');
+  if (!banner || !isNativeAndroid()) return;
+  const st = await getNativePermissionsStatus();
+  if (st.notifications !== 'granted') {
+    if (autoPrompt) {
+      await requestNativeNotificationPermission();
+      const after = await getNativePermissionsStatus();
+      if (after.notifications === 'granted') {
+        banner.classList.add('hidden');
+        return;
+      }
+    }
+    document.getElementById('homePermText').textContent = '⚠️ Aktifkan Izin Notifikasi agar pop-up alarm + tombol Matikan langsung muncul di atas layar!';
+    document.getElementById('btnHomeGrantPerm').textContent = 'Izinkan';
+    document.getElementById('btnHomeGrantPerm').onclick = async () => {
+      await requestNativeNotificationPermission();
+      await checkAndShowHomePermissionBanner({ autoPrompt: false });
+      renderApkTab();
+    };
+    banner.classList.remove('hidden');
+    return;
+  }
+  if (st.exactAlarm !== 'granted') {
+    document.getElementById('homePermText').textContent = '⚠️ Aktifkan izin Alarm Tepat Waktu biar alarm tidak telat saat layar mati!';
+    document.getElementById('btnHomeGrantPerm').textContent = 'Buka';
+    document.getElementById('btnHomeGrantPerm').onclick = () => openNativeExactAlarmSettings();
+    banner.classList.remove('hidden');
+    return;
+  }
+  banner.classList.add('hidden');
+}
+
 /* =========================================================================
  * BOOTSTRAP
  * ========================================================================= */
@@ -1562,6 +1595,10 @@ async function bootstrap() {
       },
     });
     saveState({ syncNative: true });
+    await checkAndShowHomePermissionBanner({ autoPrompt: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) checkAndShowHomePermissionBanner({ autoPrompt: false });
+    });
     const active = await getNativeActiveRinging();
     if (active) startRingingUI(active, { fromNative: true });
   } else if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {

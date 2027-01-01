@@ -356,26 +356,58 @@ function finalizeStereo(st, { delayL = 0.19, delayR = 0.25, delayMix = 0.19, fad
     return normalizeStereo(tL, tR, 0.005, 0.005);
   }
 
-  return normalizeStereo(outL, outR, fadeInSec, 0.08);
+  return normalizeStereo(outL, outR, fadeInSec, 0.08, !seamlessLoop);
 }
 
-function normalizeStereo(outL, outR, fadeInSec, fadeOutSec) {
+function normalizeStereo(outL, outR, fadeInSec, fadeOutSec, loudAlarmMaster = false) {
   const n = outL.length;
   let peak = 0;
+  let sumSq = 0;
   for (let i = 0; i < n; i++) {
     const a = Math.max(Math.abs(outL[i]), Math.abs(outR[i]));
     if (a > peak) peak = a;
+    sumSq += (outL[i] * outL[i] + outR[i] * outR[i]) * 0.5;
   }
-  const scale = peak > 0.001 ? Math.min(2.6, 0.90 / peak) : 1;
+  const rms = Math.sqrt(sumSq / Math.max(1, n));
   const fIn = Math.floor(fadeInSec * SAMPLE_RATE);
   const fOut = Math.floor(fadeOutSec * SAMPLE_RATE);
-  const norm = Math.tanh(1.12);
   const resL = new Float32Array(n);
   const resR = new Float32Array(n);
 
+  if (loudAlarmMaster) {
+    // Ringtone Loudness Maximizer: sweet-spot phone-speaker loudness (~ -7 dBFS RMS, crystal clear 0 distortion)
+    const targetRms = 0.30;
+    const baseGain = rms > 0.001 ? Math.min(4.2, targetRms / rms) : 1.0;
+    const drive = 1.60;
+    const norm = Math.tanh(drive);
+    let prevL = 0, prevR = 0;
+
+    for (let i = 0; i < n; i++) {
+      // Gentle presence emphasis (+2dB upper-mid clarity for phone speakers)
+      const hpL = outL[i] - prevL;
+      const hpR = outR[i] - prevR;
+      prevL = outL[i];
+      prevR = outR[i];
+      let l = (outL[i] + hpL * 0.14) * baseGain;
+      let r = (outR[i] + hpR * 0.14) * baseGain;
+
+      // Soft-knee brickwall loudness maximizer
+      l = (Math.tanh(l * drive) / norm) * 0.96;
+      r = (Math.tanh(r * drive) / norm) * 0.96;
+      if (fIn > 0 && i < fIn) { const k = i / fIn; l *= k; r *= k; }
+      if (fOut > 0 && i > n - fOut) { const k = Math.max(0, (n - i) / fOut); l *= k; r *= k; }
+      resL[i] = Math.max(-0.985, Math.min(0.985, l));
+      resR[i] = Math.max(-0.985, Math.min(0.985, r));
+    }
+    return { left: resL, right: resR };
+  }
+
+  // Smooth warm mastering for sleep soundscapes
+  const scale = peak > 0.001 ? Math.min(3.2, 0.94 / peak) : 1;
+  const norm = Math.tanh(1.25);
   for (let i = 0; i < n; i++) {
-    let l = Math.tanh(outL[i] * scale * 1.12) / norm;
-    let r = Math.tanh(outR[i] * scale * 1.12) / norm;
+    let l = (Math.tanh(outL[i] * scale * 1.25) / norm) * 0.95;
+    let r = (Math.tanh(outR[i] * scale * 1.25) / norm) * 0.95;
     if (fIn > 0 && i < fIn) { const k = i / fIn; l *= k; r *= k; }
     if (fOut > 0 && i > n - fOut) { const k = Math.max(0, (n - i) / fOut); l *= k; r *= k; }
     resL[i] = Math.max(-0.98, Math.min(0.98, l));

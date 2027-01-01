@@ -217,7 +217,7 @@ export function createDefaultAlarms() {
       id: 'alarm-1', hour: 6, minute: 0, label: 'Bangun Pagi', days: [1, 2, 3, 4, 5],
       enabled: true, soundType: 'preset', soundId: 'alarm_01_sunrise_chip',
       customSoundId: null, customSoundName: '', customSoundPath: '',
-      volume: 85, fadeIn: true, vibrate: true, snoozeMinutes: 5, mission: 'pet',
+      volume: 100, fadeIn: false, vibrate: true, snoozeMinutes: 5, mission: 'pet',
     },
     {
       id: 'alarm-2', hour: 7, minute: 30, label: 'Anti-Kebablasan', days: [],

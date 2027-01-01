@@ -18,7 +18,7 @@
       <div class="brand">
         <span class="brand-badge">🐾</span>
         <div>
-          <h1 class="brand-title">MeowAlarm <span class="ver-pill">v2.2</span></h1>
+          <h1 class="brand-title">MeowAlarm <span class="ver-pill">v2.3</span></h1>
           <p class="brand-sub" id="brandSub">Mochi siap bangunin kamu</p>
         </div>
       </div>
@@ -33,6 +33,12 @@
     <main class="viewport">
       <!-- TAB 1: ALARMS -->
       <section class="tab-panel active" id="tab-alarms">
+        <!-- Auto Warning Banner if Android Notification / Exact Alarm permission is missing -->
+        <div class="perm-alert-banner hidden" id="homePermBanner">
+          <div class="perm-alert-text" id="homePermText">⚠️ Aktifkan Izin Notifikasi biar pop-up alarm & tombol Matikan langsung muncul!</div>
+          <button class="btn-add-inline" id="btnHomeGrantPerm" type="button">Izinkan</button>
+        </div>
+
         <!-- Hero Card with HD Pixel Room Scene -->
         <div class="hero-card" id="heroCard">
           <div class="hero-scene-bg" id="heroSceneBg"></div>
@@ -255,11 +261,11 @@
         <div class="perm-list" id="permList"></div>
 
         <div class="card-block" style="margin-top: 14px;">
-          <h3 class="block-title">🧪 Tes Alarm Lock Screen (5 Detik)</h3>
-          <p class="block-sub">Tekan tombol di bawah lalu matikan layar HP-mu. Dalam 5 detik, layar penuh kucing pixel + suara Stereo HD akan langsung menyala!</p>
+          <h3 class="block-title">🧪 Tes Pop-Up Notifikasi Alarm (5 Detik)</h3>
+          <p class="block-sub">Tekan tombol di bawah lalu keluar ke Home Screen atau kunci layar HP-mu. Dalam 5 detik, <strong>pop-up notifikasi alarm + tombol 🛑 MATIKAN & 😴 TUNDA</strong> langsung muncul dengan suara Stereo HD kencang!</p>
           <div class="test-btn-row">
-            <button class="btn-primary" id="btnTestNative5s" type="button">⏰ Tes Alarm 5 Detik</button>
-            <button class="btn-secondary" id="btnTestNow" type="button">🔔 Simulasi Sekarang</button>
+            <button class="btn-primary" id="btnTestNative5s" type="button">⏰ Tes Pop-Up 5 Detik</button>
+            <button class="btn-secondary" id="btnTestNow" type="button">🔔 Simulasi di App</button>
           </div>
         </div>
 

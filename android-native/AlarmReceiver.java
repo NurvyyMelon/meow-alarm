@@ -1,11 +1,15 @@
 package com.nurvyymelon.meowalarm;
 
 import android.app.AlarmManager;
+import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
@@ -34,7 +38,14 @@ public class AlarmReceiver extends BroadcastReceiver {
 
         if (ACTION_STOP_FROM_NOTIF.equals(action)) {
             context.stopService(new Intent(context, AlarmRingingService.class));
+            try {
+                NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.cancel(AlarmRingingService.NOTIF_ID);
+            } catch (Exception ignored) {}
             MeowAlarmPlugin.emitAlarmStopped();
+            new Handler(Looper.getMainLooper()).post(() ->
+                Toast.makeText(context.getApplicationContext(), "🐾 MeowAlarm dimatikan!", Toast.LENGTH_SHORT).show()
+            );
             return;
         }
 
@@ -44,6 +55,10 @@ public class AlarmReceiver extends BroadcastReceiver {
             int snoozeMins = intent.getIntExtra("snooze_minutes", 5);
 
             context.stopService(new Intent(context, AlarmRingingService.class));
+            try {
+                NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.cancel(AlarmRingingService.NOTIF_ID);
+            } catch (Exception ignored) {}
             MeowAlarmPlugin.emitAlarmStopped();
 
             if (alarmJson != null) {
@@ -56,6 +71,10 @@ public class AlarmReceiver extends BroadcastReceiver {
                     catName != null ? catName : "Mochi",
                     false,
                     true
+                );
+                final int minsFinal = Math.max(1, snoozeMins);
+                new Handler(Looper.getMainLooper()).post(() ->
+                    Toast.makeText(context.getApplicationContext(), "😴 MeowAlarm ditunda " + minsFinal + " menit", Toast.LENGTH_SHORT).show()
                 );
             }
             return;

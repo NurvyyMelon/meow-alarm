@@ -32,6 +32,7 @@ const SOUND_FILES = [
   'sleep_02_cat_purr_bed.wav',
   'sleep_03_night_crickets.wav',
   'sleep_04_lullaby_stars.wav',
+  'alarm_trigger_tick.wav',
 ];
 
 const JAVA_FILES = [
@@ -63,6 +64,7 @@ async function copyResources() {
     await fs.copyFile(path.join(rootDir, 'android-resources', 'sounds', file), path.join(rawDir, file));
   }
   await fs.copyFile(path.join(rootDir, 'android-resources', 'ic_stat_alarm.png'), path.join(drawableDir, 'ic_stat_alarm.png'));
+  await fs.copyFile(path.join(rootDir, 'icons', 'icon-192.png'), path.join(drawableDir, 'ic_cat_notif.png'));
 
   // Widget XML resources
   const widgetResSrc = path.join(rootDir, 'android-native', 'res');
@@ -221,8 +223,8 @@ async function patchBuildGradle() {
   const gradlePath = path.join(rootDir, 'android', 'app', 'build.gradle');
   if (!(await exists(gradlePath))) return;
   let gradle = await fs.readFile(gradlePath, 'utf8');
-  gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 22');
-  gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "2.2.0"');
+  gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 23');
+  gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "2.3.0"');
 
   // Keep Stereo HD WAV files uncompressed in APK for zero-latency MediaPlayer streaming (AGP 8.7+)
   if (!gradle.includes('androidResources')) {
@@ -252,7 +254,7 @@ async function patchBuildGradle() {
   }
 
   await fs.writeFile(gradlePath, gradle, 'utf8');
-  console.log('Updated android/app/build.gradle (v2.2.0, code 22, noCompress wav).');
+  console.log('Updated android/app/build.gradle (v2.3.0, code 23, noCompress wav).');
 }
 
 async function main() {
